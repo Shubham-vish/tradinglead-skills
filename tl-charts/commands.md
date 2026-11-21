@@ -140,7 +140,7 @@ Local indicator/backtesting grant required.
 List account-owned research workspaces and cloud status; local copies remain available offline.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
@@ -151,7 +151,7 @@ Parameters: `{}`.
 Save all panes/strategy settings or open an independent copy in a new tab without rerunning backtests. Delete removes only the saved workspace. Results sync separately.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, navigate, code, quota, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, navigate, code, quota, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 

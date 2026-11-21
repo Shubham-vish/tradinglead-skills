@@ -349,7 +349,7 @@ Compatibility alias: `simulation.show`. Same validation, grants, cancellation, r
 Explicitly replace the active pane with a run's captured native layout and indicator definitions as a new unnamed layout. Does not overwrite the original named layout or rerun the backtest. Requires the original feed, no applied strategy/replay/appearance edits, and confirmation to discard the current pane's unsaved view. Returns loadRequested; verify chart.getState, then show the result separately.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **navigate, quota, code, network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **navigate, quota, code, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
 Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.

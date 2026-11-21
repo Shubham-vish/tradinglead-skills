@@ -326,7 +326,7 @@ Effects: **none**. These are possible consequences, not permissions. Writes run 
 List account-owned saved local scans, recovering cloud copies when available. Up to 100 scans; source is retained privately with each snapshot, not returned in this listing.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
@@ -337,7 +337,7 @@ Parameters: `{}`.
 Explicitly delete a saved scan and queue its cloud deletion. Cancel a scan in its owning tab first. Requires local write permission and an idempotency key.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
