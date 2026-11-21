@@ -10,7 +10,7 @@ Do not infer grant permissions from `mutates`: Desktop discovery can omit struct
 Explicitly reconstruct every recorded optimization evaluation from frozen inputs using the installed engine, without modifying baseline, selection or saved runs. Includes all recorded trades/events/equity in a styled offline HTML report. Reports mismatched original metrics; never tests unselected holdout candidates. One session-only report per account; export to retain. Poll optimizeReportGet; cancel with cancel.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **code, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **code, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
 | Parameter | Contract |
@@ -26,7 +26,7 @@ Compatibility alias: `simulation.optimizeReport`. Same validation, grants, cance
 Read detailed report progress or download complete HTML in revision/report-pinned UTF-16 chunks. Does not execute source. 8 Mi-character evidence / 24 Mi-character HTML limits; over-limit generation fails without truncation. No cloud write.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **none**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -43,7 +43,7 @@ Compatibility alias: `simulation.optimizeReportGet`. Same validation, grants, ca
 Explicit bounded neighboring-parameter/cost checks of one exact selected candidate on its pinned training window only. Actual frozen Pine/Python executions, independent accounts, per-trial failures/drawdown/count/fees sensitivity; no confidence or test peeks.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
 Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
@@ -68,7 +68,7 @@ Compatibility alias: `simulation.optimizeChecks`. Same validation, grants, cance
 Explicit independent validation of a finite reviewed watchlist-symbol list on exact feed/interval/session/training dates. Read-only history capture with full coverage; frozen per-symbol manifests/accounts. Unsupported source or secondary universe fails honestly, never original-symbol replacement. No pooled capital/portfolio returns.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
 Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
@@ -92,7 +92,7 @@ Compatibility alias: `simulation.optimizeValidateSymbols`. Same validation, gran
 Explicitly resume the latest interrupted/cancelled/failed sampled attempt. Exact manifest/source/runtime/data/search must match; completed and failed trial IDs are never reexecuted. No setup edits accepted.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
 Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
@@ -112,7 +112,7 @@ Compatibility alias: `simulation.optimizeResume`. Same validation, grants, cance
 Run bounded Python or Pine sweep/holdout/rolling walk-forward on a completed run's frozen source/candles. Pine uses actual fills, unchanged execution settings and captured request history only; no Python runtime or new fetches. Poll get section optimization; cancel with cancel. Every segment starts flat; selection uses the chosen training-only objective and constraints. Source lookahead remains unverified.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **code, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **code, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
 | Parameter | Contract |
@@ -138,7 +138,7 @@ Compatibility aliases: `backtesting.research`, `simulation.research`. Same valid
 Read exact frozen candle dates, offsets, workload and validated candidate overrides without strategy execution or baseline changes; evidence-enabled runs may record exposure metadata.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **none**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -163,7 +163,7 @@ Compatibility aliases: `backtesting.researchPreview`, `simulation.researchPrevie
 Explicit cancellable calibration: evaluate exactly the first grid candidate on the complete first training window through the actual frozen Python/Pine engine. No accounting/source/chart writes. Poll get.researchMeasurement; cancel with cancel. Low-confidence wall-time interval, not a guaranteed bound. Revision/grid/window changes invalidate it.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **code, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **code, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
 | Parameter | Contract |
@@ -189,7 +189,7 @@ Compatibility aliases: `backtesting.researchMeasure`, `simulation.researchMeasur
 After explicit confirmation, separately backtest an eligible selected candidate on the original FULL frozen sample, source, history and costs. Reuses test candles: NOT new out-of-sample evidence. Never changes the baseline, applied strategy, source, chart or library; requires a free active slot. Poll get; cancel with cancel.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **code, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **code, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
 | Parameter | Contract |

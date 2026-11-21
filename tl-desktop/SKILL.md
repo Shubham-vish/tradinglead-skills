@@ -12,10 +12,14 @@ Desktop controls. Use the installed app's live capabilities as authoritative.
 ## Connect without exposing credentials
 
 For apps containing managed AI integration, use `tradinglead --help`, then
-`tradinglead agent-guide` and `tradinglead skills list`. First launch offers
-setup; **Help > AI integrations** enables/repairs the CLI and Copilot skill
-registration. Open a new terminal/AI session after setup. No MCP, checkout or
-separate Node.js installation is needed for the installed CLI.
+`tradinglead agent-guide` and `tradinglead skills list`. The installed app sets
+up the CLI and skill registration automatically on first launch;
+**Help > AI integrations** repairs it. Open a new terminal/AI session after setup.
+No MCP, checkout or separate Node.js installation is needed for the installed CLI.
+
+On Windows, `tradinglead` works in PowerShell, cmd and Git Bash. Pass JSON with
+`--params-file FILE` there: PowerShell and cmd do not pass inline JSON quotes
+through reliably.
 
 If PATH is unavailable, inspect the installed app's `resources/agent/AI-README.md`
 (macOS: `Contents/Resources/agent/AI-README.md`) and its adjacent `tradinglead`
@@ -34,21 +38,33 @@ For **source-checkout development**, the equivalent entry point is
 repository. Installed users replace `node cli.cjs` with `tradinglead`.
 
 ```bash
-node cli.cjs health
+node cli.cjs start                      # optional; any command below starts the app itself
+node cli.cjs exec workspace.getState    # one open tab: --tab is optional
+node cli.cjs exec chart.getState
+node cli.cjs health                     # diagnostics only; never launches the app
 node cli.cjs tabs
-node cli.cjs desktop status --tab ACTUAL_TAB_ID
-node cli.cjs capabilities --tab ACTUAL_TAB_ID
-node cli.cjs exec workspace.getState --tab ACTUAL_TAB_ID
-node cli.cjs exec chart.getState --tab ACTUAL_TAB_ID
+node cli.cjs exec chart.getState --tab ACTUAL_TAB_ID   # several tabs: name the one the user means
 ```
 
-1. Check health and tabs. If Desktop is not running, launch the installed app,
-   or use the existing repo's documented `npm run dev`. Discover an installed
-   bundle from native app metadata, not a guessed path. Do not start a duplicate
-   instance, restart an existing app or reload user charts. Change the website
-   origin only when the user asks (see the development recipe below).
-2. Select the intended native tab. Even with one tab, pass `--tab` explicitly.
-   Never choose another tab just because the requested one is unavailable.
+1. Just run the command you need. On Desktop builds with `start`, every command
+   except `health`/`tabs` launches the installed app if it is not running or
+   reopens a window if none is open (never restarting a running app) and waits
+   for a ready tab. `tradinglead start` does the same explicitly and also
+   returns `tabId`, `canChange` (writes allowed) and a `next` hint
+   (`--timeout SECONDS`, default 90). If it times out, follow its message (usually the user must sign in or answer a
+   dialog in the app) and ask the user. If `start` is an unknown action (older
+   app), fall back to `health`/`tabs` and the table below. Source checkouts use
+   the repo's documented `npm run dev`. Do not start a duplicate instance,
+   restart an existing app or reload user charts. Change the website origin only
+   when the user asks (see the development recipe below).
+2. `--tab` is optional when the target is obvious (the only ready tab, or the
+   only active ready tab); the result then includes the `tabId` used. With
+   several tabs and no single active one the command fails with
+   `CLI_TAB_AMBIGUOUS` listing each tab's ID and title: pick the one the user
+   means and pass `--tab`. Keep passing that ID for the rest of the task, and
+   always pass it on older apps. `ui-enable`, `ui-disable`, `ui-status`,
+   `record-stop` and `record-status` always need `--tab`. Never choose another
+   tab just because the requested one is unavailable.
 3. Check account, chart symbol/feed/interval and permissions before changing
    anything. Readiness does not certify fresh market data.
 4. Read that tab's current catalog and the domain capability command before
@@ -67,7 +83,7 @@ the hint; on macOS:
 
 | Symptom | Fix (no app restart) |
 | --- | --- |
-| Health answers but `tabs` is `[]` / `windowCount:0` (app running with no window) | `open -a TradingLead` reopens a window. |
+| Health answers but `tabs` is `[]` / `windowCount:0` (app running with no window) | `tradinglead start` (older apps: `open -a TradingLead` on macOS). |
 | `desktop status` shows `page` other than `/charts` (e.g. `/`) | `open "tradinglead://charts"` navigates the **current** tab to charts. |
 | On `/charts` but `frontendConnected:false`, or the website was just deployed | Reload via `open "tradinglead://charts"` to load the new frontend build. |
 
@@ -372,19 +388,21 @@ message as detail:
 `workspace.getActivity` lists recent codes. If the code alone is ambiguous,
 ask the user to read the message shown in the app rather than guessing.
 
-Desktop local access is automatic for the active account unless paused.
-The updated frontend source also enables eligible signed-in workspace writes
-automatically, with no separate checkbox or automatic access dialog; website
-deployment is required. Older served frontends still require the cloud-write
-checkbox. Pause remains human-controlled and account/sign-in checks remain.
+**There is no write permission to request.** Desktop AI access, workspace
+writes and indicator changes are all on by default for the signed-in account
+(`workspace.getState` reports `agentEnabled`, `allowAgentWrites` and
+`allowAgentIndicators` as `true`). Do not ask the user to enable or approve AI
+changes. Only sign-in matters: if a write returns `SIGN_IN_REQUIRED` or
+`APPROVAL_REQUIRED`, ask the user to sign in (or finish their profile) in the
+app, then retry with the same key. The user may pause AI access themselves;
+`AGENT_DISABLED` means paused, so ask them to resume it.
 Mutations marked `permission:"indicators"` (including `studyTemplates.manage`)
 use `allowAgentIndicators`; other
 mutations use the separate `allowAgentWrites` grant. That includes cloud
 watchlists/saved screeners and also saved alerts, chart view/compare/actions,
 drawings, layouts, Chart Grid, market panels, drawing-template application and
 native `chart.replayControl`; the grant is not limited to cloud writes.
-Mutations require an active account; cloud writes require real sign-in.
-Agents cannot grant permissions, unpause access, or bypass Python isolation.
+Agents cannot sign in for the user, unpause access, or bypass Python isolation.
 
 ## Guided Practice Labs
 

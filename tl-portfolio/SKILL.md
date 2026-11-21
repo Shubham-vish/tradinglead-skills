@@ -50,7 +50,7 @@ Source support is not proof of installed handlers, broker entitlement or a
 successful live order. Recheck the ticket's account, product and quantity units;
 never apply Kite-specific conventions to another broker without verification.
 
-`brokers.trade` needs AI access with the workspace write grant and a retry key.
+`brokers.trade` needs a signed-in account and a retry key (no separate AI permission).
 It never sends anything by itself:
 
 1. Read fresh orders/positions first and tell the user exactly what you propose.
@@ -94,4 +94,4 @@ request dismisses the previous one.
 | `POSITION_NOT_FOUND`, `AMBIGUOUS_POSITION` | No open position, or pass `product`. |
 | `TRADING_UNAVAILABLE` | This Desktop build has no Kite order actions; update the app. |
 | `INVALID_INPUT` "Unsupported order action." | The running Desktop predates `position_order`/`place_order`; restart or update it. |
-| `APPROVAL_REQUIRED` | No workspace write grant for this tab. |
+| `APPROVAL_REQUIRED` | The tab is not signed in (or the profile is incomplete); ask the user to sign in, then retry. |

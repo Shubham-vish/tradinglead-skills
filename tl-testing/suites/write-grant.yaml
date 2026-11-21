@@ -1,8 +1,8 @@
 version: 1
 suite:
   id: "write-grant"
-  name: "Write-grant commands (authored, run once the user enables writes)"
-  description: "Every test is tagged requires-write-grant and SKIPs unless the user enables Allow AI changes. Creates only AI TEST watchlists, compare series, alerts and saved screeners and deletes exactly the captured names/IDs; display changes (Watch selection, view filters, heatmap search, grid page size, compare, symbol details) are restored from setup reads. Named chart layouts are never saved; only error paths are sent for layout.saved, replay and drawing templates."
+  name: "Write commands (run when signed in; writes are on by default)"
+  description: "Every test is tagged requires-write-grant and SKIPs only when workspace.getState reports allowAgentWrites false (signed out or paused). Creates only AI TEST watchlists, compare series, alerts and saved screeners and deletes exactly the captured names/IDs; display changes (Watch selection, view filters, heatmap search, grid page size, compare, symbol details) are restored from setup reads. Named chart layouts are never saved; only error paths are sent for layout.saved, replay and drawing templates."
   requires:
     grants: ["allowAgentWrites"]
     signIn: true

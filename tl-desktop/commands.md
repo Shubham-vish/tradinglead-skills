@@ -10,7 +10,7 @@ Do not infer grant permissions from `mutates`: Desktop discovery can omit struct
 Dock/hide replay overlays in this tab session only. Does not change replay, orders or chart history.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **panel**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **panel**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -22,7 +22,7 @@ Effects: **panel**. These are possible consequences, not grants; optional write 
 Wait until visually settled: chart history/replay/feed discovery done, no busy spinners or finite animations, fonts loaded, 2 stable frames. Returns {idle,waitedMs,pending}; TIMEOUT lists pending.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **none**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -34,7 +34,7 @@ Effects: **none**. These are possible consequences, not grants; optional write v
 List named demo targets {id,label,role,visible,rect{x,y,w,h} CSS px,viewport}; PII boxes have redact:true.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **none**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -45,7 +45,7 @@ Effects: **none**. These are possible consequences, not grants; optional write v
 Rect of one demo target, first visible unless nth. TARGET_NOT_FOUND/TARGET_HIDDEN.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **none**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -57,7 +57,7 @@ Effects: **none**. These are possible consequences, not grants; optional write v
 Ephemeral presentation mode: hide tours/toasts/banners, optionally freeze clock labels, redact PII, hide cursor. Nothing persisted; no write grant. Returns previous; demo.reset restores.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **ui**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **ui**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -76,7 +76,7 @@ Effects: **ui**. These are possible consequences, not grants; optional write var
 Leave presentation mode; clears redaction and frozen clock.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **ui**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **ui**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Parameters: `{}`.
 
@@ -85,7 +85,7 @@ Parameters: `{}`.
 Blur PII (account, contact, broker ids, balances) plus optional selectors. Ephemeral.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **ui**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **ui**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -97,7 +97,7 @@ Effects: **ui**. These are possible consequences, not grants; optional write var
 Read this tab's account/permission state and screening source.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **none**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Parameters: `{}`.
 
@@ -106,7 +106,7 @@ Parameters: `{}`.
 Read bounded command status/error-code history and active command count. Never returns credentials, source or command arguments.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **none**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Parameters: `{}`.
 
@@ -115,7 +115,7 @@ Parameters: `{}`.
 Select a /charts bottom panel and expand/minimize it. Right-docked Backtesting toggles only its side panel unless dock is given. Returns expected placement; verify workspace.getState panels.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **panel**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **panel**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -128,7 +128,7 @@ Effects: **panel**. These are possible consequences, not grants; optional write 
 Open/collapse a /charts right-sidebar section incl. More items. Layout only, no write grant. Confirm via workspace.getState sidebar.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **panel**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **panel**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -141,7 +141,7 @@ Effects: **panel**. These are possible consequences, not grants; optional write 
 Set this browser's app light/dark theme (same as Settings > Theme). Local UI preference only. Returns previous for restoring.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |

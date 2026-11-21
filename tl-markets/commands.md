@@ -10,7 +10,7 @@ Do not infer grant permissions from `mutates`: Desktop discovery can omit struct
 Read displayed Watch rows/state or bounded formula-safe CSV text; no file/clipboard writes or freshness claim.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **none**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -24,7 +24,7 @@ Effects: **none**. These are possible consequences, not grants; optional write v
 Select a discovered list OR visible row on the active chart. Mounted Watch required; poll rows/chart.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **navigate, quota, network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **navigate, quota, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -38,7 +38,7 @@ Effects: **navigate, quota, network, write**. These are possible consequences, n
 Set mounted Watch sort/filter/column state. Existing column preferences persist; filters are session-only.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **panel, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **panel, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -53,7 +53,7 @@ Effects: **panel, write**. These are possible consequences, not grants; optional
 Remove 1-100 symbols from an existing cloud watchlist using the UI writer.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -65,7 +65,7 @@ Effects: **network, write**. These are possible consequences, not grants; option
 Manage lists/favorite stars or flag visible rows using guarded UI stores. Delete requires confirm:true.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **panel, network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **panel, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -83,7 +83,7 @@ Effects: **panel, network, write**. These are possible consequences, not grants;
 Read bounded mounted company/fundamentals without write access; expanded changes require active account write access and a retry key. No automatic fetch while collapsed.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **panel, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **panel, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -94,7 +94,7 @@ Effects: **panel, write**. These are possible consequences, not grants; optional
 Read up to 100 matched/unmatched peers for the mounted Peers panel's current chart symbol.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **none**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -105,7 +105,7 @@ Effects: **none**. These are possible consequences, not grants; optional write v
 Reload mounted peers through the UI Refresh/Retry path; poll peers.get. Does not scrape upstream.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -116,7 +116,7 @@ Effects: **network, write**. These are possible consequences, not grants; option
 Read index catalog/constituents without write access; category selection requires active account write access and a retry key and opens its index on chart.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **navigate, write, quota, network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **navigate, write, quota, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -129,7 +129,7 @@ Effects: **navigate, write, quota, network**. These are possible consequences, n
 Configure mounted heatmap using its offered universe/options; no historical period exists. Poll getState.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **panel, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **panel, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -146,7 +146,7 @@ Effects: **panel, write**. These are possible consequences, not grants; optional
 Read mounted Multi Watchlists without write access; panels replacement requires active account write access and a retry key.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **panel, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **panel, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -157,7 +157,7 @@ Effects: **panel, write**. These are possible consequences, not grants; optional
 Read up to 50 authorized published report names and filter availability from the open Market Intelligence panel. Not streaming quotes.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Parameters: `{}`.
 
@@ -166,7 +166,7 @@ Parameters: `{}`.
 Read at most 10 authorized published report rows with snapshot provenance. Requires the mounted panel and a dataset from intelligence.catalog; not live quotes or redistribution rights.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -179,7 +179,7 @@ Effects: **network**. These are possible consequences, not grants; optional writ
 Read at most five published NSE participant summaries from the mounted Futures panel. Aggregate reports, not live positions or forecasts.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -190,7 +190,7 @@ Effects: **network**. These are possible consequences, not grants; optional writ
 Read current heatmap settings, aggregate breadth and quote receipt time from the open panel. No per-ticker quotes; receipt time is not provider freshness.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **none**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Parameters: `{}`.
 
@@ -199,7 +199,7 @@ Parameters: `{}`.
 Fetch historical OHLCV candles for a symbol/interval/window through the exact same feed path the chart uses. Pick the feed with feeds.list (default TradingLead/local adapters, or a connected broker like kite, fyers, web-dhan). Give the window as from+to, to+countBack, or just countBack. Returns up to 5000 bounded candles with epoch-millisecond UTC times; not a live/streaming quote and receipt time is not provider freshness. No feed is ever silently substituted.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **quota, network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **quota, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -215,7 +215,7 @@ Effects: **quota, network**. These are possible consequences, not grants; option
 List available stock categories or the symbols in one category.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -226,7 +226,7 @@ Effects: **network**. These are possible consequences, not grants; optional writ
 List the signed-in user's TradingLead watchlists, not broker watchlists.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Parameters: `{}`.
 
@@ -235,7 +235,7 @@ Parameters: `{}`.
 Create a TradingLead watchlist without overwriting an existing different list. Requires sign-in, an idempotencyKey and local write permission for external agents.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -248,7 +248,7 @@ Effects: **network, write**. These are possible consequences, not grants; option
 Add unique symbols to an existing TradingLead watchlist. Requires sign-in, an idempotencyKey and local write permission for external agents.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |

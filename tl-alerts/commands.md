@@ -10,7 +10,7 @@ Do not infer grant permissions from `mutates`: Desktop discovery can omit struct
 Read hosted (server-side) execution, separate from chart alerts: capabilities (readiness, kinds, languages, data sources, limits, groups), a preview, runs, one run, a run's events, groups or one group. what:definition builds, without saving, the exact definition v1 the Cloud alert form would create from a short spec (price level, trend line or Pine/Python script; one ticker or a Pine group up to 100 tickers)
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -26,7 +26,7 @@ Effects: **network**. These are possible consequences, not grants; optional writ
 Change hosted execution. preview: bounded historical preview of a definition v1 (scripts need hostedExecutionConsent:true). createRun: inactive run from a succeeded matching preview. createGroup: inactive multi-ticker group from a template (series.symbol = symbols[0]) plus a succeeded preview per symbol. pause/resume/stop[Group] need expectedRevision. updateGroupSymbols sets membership; added symbols need previews, stay inactive. activate/activateGroup: in-app review with user consent only.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **code, network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **code, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -45,7 +45,7 @@ Effects: **code, network, write**. These are possible consequences, not grants; 
 Read where server-alert notifications go: notify enabled, Telegram/WhatsApp link + enabled + mute, browser-push devices, and reach (channels that would receive now). Chart (sidebar) alerts never notify.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
@@ -56,7 +56,7 @@ Parameters: `{}`.
 Change notification channels. link (telegram|whatsapp) returns a one-time URL the user must open and press Start; poll notifications.read for linked. enable/disable/unlink; mute (telegram, duration 1h|4h|morning = until 9 AM IST) and unmute (telegram); test sends a real test message (5 per 10 min). Browser push subscribe is in-app only.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
@@ -72,7 +72,7 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 List this account's saved cloud chart alert rules (id, ticker, timeframe, status, direction, price/trendline, frequency, price source). Read-only; does not return live trigger state.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 Parameters: `{}`.
 
@@ -81,7 +81,7 @@ Parameters: `{}`.
 Create a horizontal latest-price alert on a symbol, monitored from shared cloud quotes while the signed-in Alerts panel is mounted. Trendline alerts must be drawn on the chart. Requires sign-in, local write permission and an idempotencyKey.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -99,7 +99,7 @@ Effects: **network, write**. These are possible consequences, not grants; option
 Enable (resume) or disable (pause) a saved alert rule by id, using its latest saved version. Requires sign-in, write permission and an idempotencyKey.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -111,7 +111,7 @@ Effects: **network, write**. These are possible consequences, not grants; option
 Edit a saved alert at its latest version. price: horizontal rules only. Needs write grant + idempotencyKey.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -129,7 +129,7 @@ Effects: **network, write**. These are possible consequences, not grants; option
 Read one page of persisted cloud alert trigger events, newest first. Not the panel's in-memory live monitor state.
 
 Retry key: **not required**. External local-assistant access is still required.
-Effects: **network**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
@@ -142,7 +142,7 @@ Effects: **network**. These are possible consequences, not grants; optional writ
 Delete a saved alert rule by id. Does not remove chart drawings. Requires sign-in, write permission and an idempotencyKey.
 
 Retry key: **required**. External local-assistant access is still required.
-Effects: **network, write**. These are possible consequences, not grants; optional write variants still require approval and a retry key.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |

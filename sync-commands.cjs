@@ -118,7 +118,7 @@ function references(catalog) {
 		for (const command of owned) {
 			lines.push(`## \`${command.type}\``, "", command.description, "",
 				`Retry key: **${command.mutates ? "required" : "not required"}**. External local-assistant access is still required.`,
-				`Effects: **${(command.effects || ["unknown"]).join(", ")}**. These are possible consequences, not grants; optional write variants still require approval and a retry key.`,
+				`Effects: **${(command.effects || ["unknown"]).join(", ")}**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.`,
 				...(command.permission === "indicators" ? ["Local indicator/backtesting grant required."] : []), "");
 			if (command.requiresCompactCatalog) lines.push("Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.", "");
 			if (Object.keys(command.params).length) {
