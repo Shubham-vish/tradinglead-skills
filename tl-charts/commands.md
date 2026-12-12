@@ -1,6 +1,6 @@
 # tl-charts command reference
 
-Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
+Command-catalog snapshot; recheck the addressed tab before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -142,8 +142,6 @@ List account-owned research workspaces and cloud status; local copies remain ava
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 Parameters: `{}`.
 
 ## `layout.workspace`
@@ -152,8 +150,6 @@ Save all panes/strategy settings or open an independent copy in a new tab withou
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **network, navigate, code, quota, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -175,14 +171,16 @@ Effects: **none**. These are possible consequences, not permissions. Writes run 
 
 ## `layout.set`
 
-Change split layout, active pane (retargets chart.* commands), focus/restore, split sizes, fullscreen or pane linking.
+Change split layout (up to 8 charts), split or close a pane, active pane (retargets chart.* commands), focus/restore, split sizes, fullscreen or pane linking.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **navigate, panel, quota, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
-| `layout` | single\|columns\|rows\|left\|right\|top\|bottom\|grid |
+| `layout` | single\|columns\|rows\|left\|right\|top\|bottom\|columns3\|rows3\|grid\|columns4\|rows4\|left3\|top3\|grid5\|columns5\|grid6\|grid6v\|grid8\|grid8v |
+| `split` | {pane?, direction: right\|down\|left\|up}: split a pane (default active); the new chart copies it and becomes active |
+| `closePane` | Pane id to close (needs 2+ charts, not during replay) |
 | `activePane` | Pane id in layout |
 | `maximize` | bool |
 | `horizontal` | 25-75 |

@@ -1,6 +1,6 @@
 # tl-paper-trading command reference
 
-Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
+Command-catalog snapshot; recheck the addressed tab before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -16,6 +16,7 @@ Local indicator/backtesting grant required.
 | Parameter | Contract |
 | --- | --- |
 | `config` | Optional simulation config. Defaults: 100000 virtual units, no automatic brackets, shorting allowed, zero warmup; configured costs still apply. |
+| `name` | Optional session name up to 80 characters. Defaults to "<symbol> practice". |
 
 Compatibility alias: `simulation.practice`. Same validation, grants, cancellation, runtime and retry identity; prefer the canonical name.
 
@@ -211,8 +212,6 @@ Retry key: **required**. External local-assistant access is still required.
 Effects: **navigate, quota, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `runId` | Manual practice replay ID. |
@@ -230,8 +229,6 @@ Retry key: **required**. External local-assistant access is still required.
 Effects: **navigate, quota, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `runId` | Manual practice replay ID. |
@@ -246,8 +243,6 @@ Review an exact completed frozen run for automatic paper, including successful c
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -264,8 +259,6 @@ Optional explicit full-frozen-sample vectorized/sequential Python parity evaluat
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |

@@ -50,7 +50,7 @@ outcome. Load a companion only when that part of the task is needed.
 | Run or explain a Python/Pine strategy backtest | `tl-backtesting` | `tl-python` for Python source/SDK authoring; `tl-tlscript` for Pine language-support discovery, not strategy execution |
 | Sweep parameters or evaluate holdout/walk-forward | `tl-strategy-optimization` | `tl-backtesting` to create/restore the prerequisite completed run |
 | Trade a replay cursor or manage forward paper | `tl-paper-trading` | `tl-backtesting` for a backtest-derived branch or saved-run management; direct practice needs no strategy run |
-| Read real holdings/positions/orders/funds, or cancel/modify/exit a real Kite order | `tl-portfolio` | `tl-paper-trading` for simulated orders; new broker orders cannot be placed |
+| Read real holdings/positions/orders/funds; propose Kite/Fyers cancel/modify/exit/new orders for the user to confirm; trade the Paper (live market) account | `tl-portfolio` | `tl-paper-trading` for replay/backtest practice and forward paper |
 | Publish an HTML explanation of existing results | `tl-research` | The result's workflow owner for evidence; reporting does not rerun or optimize a strategy |
 | Test TradingLead itself (run smoke/domain suites, judge results, run unit tests) | `tl-testing` | The domain owner's guide when a failure needs diagnosis |
 

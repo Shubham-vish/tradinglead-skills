@@ -1,0 +1,43 @@
+version: 1
+suite:
+  id: "portfolio-paper"
+  name: "Paper (live market) account order lifecycle"
+  description: "Opt-in: run only when the user asks. Places a far-from-market LIMIT buy on the user's Paper (live market) account, confirms it is working, then cancels it. Never touches real brokers, the user's open paper positions or the running session. Requires the Paper account to be on (brokers.paperState enabled true)."
+  requires: {"grants": ["allowAgentWrites"], "signIn": true}
+  defaults:
+    symbol: "FX_IDC:XAUUSD"
+
+tests:
+  - id: paper.place-cancel
+    name: "A far LIMIT order is accepted, listed as open, and cancelled in teardown"
+    category: workflow
+    tags: ["portfolio", "paper-account", "opt-in"]
+    setup:
+      - id: state
+        type: brokers.paperState
+        params: {"limit": 1}
+    execute:
+      type: brokers.trade
+      params: {"account": "paper", "action": "place_order", "symbol": "{{suite.defaults.symbol}}", "side": "buy", "orderType": "LIMIT", "price": 1000, "quantity": 1}
+      idempotencyKey: "ai-test-{{run.id}}-paper-place"
+    assert:
+      response:
+        - path: status
+          equals: "ok"
+        - path: data.status
+          equals: "ok"
+        - path: data.orderId
+          type: "string"
+      state:
+        - label: "The order is working"
+          type: brokers.read
+          params: {"account": "paper", "section": "orders", "status": "open", "symbol": "XAUUSD"}
+          assertions:
+            - path: data.rows
+              minLength: 1
+    teardown:
+      - id: cancel
+        type: brokers.trade
+        params: {"account": "paper", "action": "cancel_order", "orderId": "{{steps.execute.data.orderId}}"}
+        idempotencyKey: "ai-test-{{run.id}}-paper-cancel"
+

@@ -1,0 +1,66 @@
+version: 1
+suite:
+  id: "portfolio"
+  name: "Broker portfolio reads"
+  description: "Lists broker accounts, reads the Paper (live market) account state and checks brokers.* validation. Reads only; never opens a real order ticket or confirmation dialog. Real-broker reads use API quota, so only the paper account is read."
+  readOnly: true
+  requires: {"grants": [], "signIn": true}
+
+tests:
+  - id: portfolio.list
+    name: "Broker accounts list without credentials"
+    category: contract
+    tags: ["portfolio", "brokers"]
+    execute:
+      type: brokers.list
+      params: {}
+    assert:
+      response:
+        - path: status
+          equals: "ok"
+        - path: data.accounts
+          type: "array"
+
+  - id: portfolio.paper-state
+    name: "Paper account state reports on/off and saved sessions"
+    category: contract
+    tags: ["portfolio", "paper-account"]
+    execute:
+      type: brokers.paperState
+      params: {"limit": 5}
+    assert:
+      response:
+        - path: status
+          equals: "ok"
+        - path: data.enabled
+          type: "boolean"
+        - path: data.sessions
+          type: "array"
+
+  - id: portfolio.paper-state-invalid
+    name: "Paper state rejects limit 0"
+    category: contract
+    tags: ["portfolio", "errors"]
+    execute:
+      type: brokers.paperState
+      params: {"limit": 0}
+    assert:
+      response:
+        - path: status
+          equals: "error"
+        - path: code
+          equals: "INVALID_PARAMS"
+
+  - id: portfolio.read-invalid-section
+    name: "Broker read rejects an unknown section"
+    category: contract
+    tags: ["portfolio", "errors"]
+    execute:
+      type: brokers.read
+      params: {"account": "paper", "section": "everything"}
+    assert:
+      response:
+        - path: status
+          equals: "error"
+        - path: code
+          equals: "INVALID_PARAMS"

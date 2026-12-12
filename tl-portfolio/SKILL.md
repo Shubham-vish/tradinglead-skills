@@ -1,6 +1,6 @@
 ---
 name: tl-portfolio
-description: Read and manage the user's real broker accounts in TradingLead Desktop through discovered brokers.* commands. List connected accounts (Fyers chart-feed login, Fyers Desktop login, Zerodha Kite, extra Fyers IDs), read holdings, positions, orders (open/executed/cancelled/rejected), today's trades and funds; ask the user to approve Kite cancel/modify/exit, position stop/target/add orders and new Buy/Sell orders in the in-app ticket and poll the outcome; open broker sign-in; rename/remove extra accounts; show broker positions/orders/trades on the chart. Never sends an order without the user's click. Not simulated orders (tl-paper-trading).
+description: Read and manage the user's real broker accounts in TradingLead Desktop through discovered brokers.* commands. List connected accounts (Fyers chart-feed login, Fyers Desktop login, Zerodha Kite, extra Fyers IDs), read holdings, positions, orders (open/executed/cancelled/rejected), today's trades and funds; ask the user to approve Kite/Fyers cancel/modify/exit, position stop/target/add orders and new Buy/Sell orders in the in-app ticket and poll the outcome; trade the Paper (live market) account directly and manage its sessions; open broker sign-in; rename/remove extra accounts; show broker positions/orders/trades on the chart. Never sends a real-broker order without the user's click. Not replay/backtest paper practice (tl-paper-trading).
 ---
 
 # TradingLead broker portfolio
@@ -25,6 +25,8 @@ Desktop (`DESKTOP_REQUIRED` in a browser). The visible panel is
 | Sign in / reconnect | `brokers.signIn` | Opens the broker's own login window; the user completes it. |
 | Rename or remove an extra Fyers account | `brokers.manageAccount` | Remove asks the user in the app. |
 | "On chart" switch and overlay layers | `brokers.chartOverlay` | Omit params to read state. |
+| Trade the Paper (live market) account | `brokers.trade` with `account:"paper"` | Simulated; executes at once with no dialog. See below. |
+| Paper sessions: on/off, start, end, pause, resume, rename, delete | `brokers.paperState`, `brokers.paperSession` | Delete asks the user in the app. |
 
 ## Read recipe
 
@@ -36,8 +38,8 @@ Desktop (`DESKTOP_REQUIRED` in a browser). The visible panel is
 4. `BROKER_SIGNED_OUT` means the broker session ended (Fyers ends sessions
    daily). Ask the user, then `brokers.signIn` and poll `brokers.list`.
 
-Account ids: `fyers-local`, `fyers`, `kite`, and `account:<id>` for extra Fyers
-accounts. Quantities and prices come straight from the broker; report them with
+Account ids: `fyers-local`, `fyers`, `kite`, `paper` and `account:<id>` for
+extra Fyers accounts. Quantities and prices come straight from the broker; report them with
 the `checkedAt` time and do not present them as advice.
 
 ## Order actions (user-confirmed)
@@ -84,6 +86,35 @@ Never click the confirmation button with native UI input on the user's behalf;
 the dialog is the user's consent. Only one dialog is open at a time; a new
 request dismisses the previous one.
 
+## Paper (live market) account
+
+`paper` is a simulated account that fills against the live chart price. It
+appears in `brokers.list` only when turned on (`PAPER_DISABLED` otherwise; ask
+the user, then `brokers.paperSession {"action":"enable"}`). It is separate from
+replay/backtest practice in `tl-paper-trading`.
+
+- `brokers.paperState {"limit":20,"stats":true}` — on/off, the running session
+  (capital, cash, equity, realised/unrealised P&L, open, working) and saved
+  sessions. Positions/orders/trades: `brokers.read {"account":"paper",…}`.
+- `brokers.paperSession` (retry key): `enable`, `disable`,
+  `start {"name","capital"}` (fails with `SESSION_ACTIVE` while one runs), `end`
+  (cancels working orders, squares off at the last price, archives), `pause`,
+  `resume {"sessionId"}`, `rename {"name"}`, `delete {"sessionId"}` (asks the
+  user; deleting the running session clears its positions).
+- `brokers.trade {"account":"paper",…}` uses the same five actions and params
+  as Kite but runs immediately: the reply has `status` `ok` or `error`
+  (with `code`/`message`) and `orderId`; there is nothing to poll. Any chart
+  symbol works (`NSE:SBIN`, `FX_IDC:XAUUSD`, `BINANCE:BTCUSDT`). MARKET fills
+  need a fresh chart price, so open the symbol on a chart first. `add` needs a
+  `quantity`; `modify_order` needs at least one change.
+
+```json
+{"type":"brokers.trade","params":{"account":"paper","action":"place_order","symbol":"FX_IDC:XAUUSD","side":"buy","orderType":"LIMIT","price":3000,"quantity":1},"idempotencyKey":"paper-place-001"}
+```
+
+Clean up test orders you place (`cancel_order` with the returned `orderId`)
+and never end, pause or delete the user's session unless asked.
+
 ## Errors
 
 | Code | Meaning |
@@ -92,6 +123,7 @@ request dismisses the previous one.
 | `BROKER_SIGNED_OUT` | Session ended; the user signs in again (`brokers.signIn`). |
 | `ORDER_NOT_FOUND`, `ORDER_NOT_OPEN`, `ORDER_NOT_MODIFIABLE` | Re-read orders; the order changed or cannot be edited. |
 | `POSITION_NOT_FOUND`, `AMBIGUOUS_POSITION` | No open position, or pass `product`. |
-| `TRADING_UNAVAILABLE` | This Desktop build has no Kite order actions; update the app. |
+| `TRADING_UNAVAILABLE` | This Desktop build has no Kite/Fyers order actions; update the app. |
+| `PAPER_DISABLED` | The Paper account is off; ask the user, then `brokers.paperSession` enable. |
 | `INVALID_INPUT` "Unsupported order action." | The running Desktop predates `position_order`/`place_order`; restart or update it. |
 | `APPROVAL_REQUIRED` | The tab is not signed in (or the profile is incomplete); ask the user to sign in, then retry. |

@@ -1,0 +1,133 @@
+version: 1
+suite:
+  id: "news-data"
+  name: "News, live company profile and NSE data"
+  description: "Reads market and per-symbol news, a story, the live company profile, NSE data and FII/DII flows that TradingLead Desktop fetches on the user's machine, and checks bounded shapes and validation. Third-party snapshots; nothing is written. Needs network access from Desktop."
+  readOnly: true
+  requires: {"grants": [], "signIn": false}
+  defaults:
+    symbol: "NSE:RELIANCE"
+    nseSymbol: "NSE:SBIN"
+
+tests:
+  - id: news.latest
+    name: "Latest market headlines are bounded and carry story ids"
+    category: contract
+    tags: ["news", "markets"]
+    execute:
+      type: news.latest
+      params: {"limit": 5}
+    assert:
+      response:
+        - path: status
+          equals: "ok"
+        - path: data.items
+          minLength: 1
+        - path: data.items.0.id
+          type: "string"
+        - path: data.items.0.title
+          type: "string"
+        - path: data.total
+          gte: 1
+
+  - id: news.story
+    name: "A symbol headline opens as a readable story"
+    category: contract
+    tags: ["news"]
+    setup:
+      - id: headlines
+        type: news.symbol
+        params: {"symbol": "{{suite.defaults.symbol}}", "limit": 3}
+    execute:
+      type: news.story
+      params: {"id": "{{steps.headlines.data.items.0.id}}", "maxParagraphs": 3}
+    assert:
+      response:
+        - path: status
+          equals: "ok"
+        - path: data.title
+          type: "string"
+        - path: data.paragraphs
+          type: "array"
+        - path: data.totalParagraphs
+          gte: 0
+
+  - id: news.latest-invalid
+    name: "news.latest rejects limit 0"
+    category: contract
+    tags: ["news", "errors"]
+    execute:
+      type: news.latest
+      params: {"limit": 0}
+    assert:
+      response:
+        - path: status
+          equals: "error"
+        - path: code
+          equals: "INVALID_PARAMS"
+
+  - id: symbol.profile-sections
+    name: "Live profile returns only the requested sections"
+    category: contract
+    tags: ["markets", "symbol"]
+    execute:
+      type: symbol.profile
+      params: {"symbol": "NSE:TCS", "sections": ["stats", "analysts"]}
+    assert:
+      response:
+        - path: status
+          equals: "ok"
+        - path: data.stats.marketCap
+          gt: 0
+        - path: data.sections
+          length: 2
+        - path: data.profile
+          exists: false
+
+  - id: symbol.nse-quote
+    name: "NSE data includes the price band and delivery"
+    category: contract
+    tags: ["markets", "symbol", "nse"]
+    execute:
+      type: symbol.nse
+      params: {"symbol": "{{suite.defaults.nseSymbol}}", "sections": ["quote", "delivery"]}
+    assert:
+      response:
+        - path: status
+          equals: "ok"
+        - path: data.nseSymbol
+          equals: "SBIN"
+        - path: data.quote.lastPrice
+          gt: 0
+        - path: data.optionChain
+          exists: false
+
+  - id: symbol.nse-non-nse
+    name: "NSE data rejects a non-NSE symbol"
+    category: contract
+    tags: ["markets", "errors"]
+    execute:
+      type: symbol.nse
+      params: {"symbol": "NASDAQ:AAPL"}
+    assert:
+      response:
+        - path: status
+          equals: "error"
+        - path: code
+          equals: "INVALID_PARAMS"
+
+  - id: marketData.flows
+    name: "FII/DII flows list buy, sell and net"
+    category: contract
+    tags: ["markets", "nse"]
+    execute:
+      type: marketData.flows
+      params: {}
+    assert:
+      response:
+        - path: status
+          equals: "ok"
+        - path: data.rows
+          minLength: 1
+        - path: data.rows.0.net
+          finite: true

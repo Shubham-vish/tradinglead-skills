@@ -27,7 +27,7 @@ function ownerFor(type) {
 		drawings: "tl-charts", layout: "tl-charts", grid: "tl-charts", feeds: "tl-charts",
 		watchlists: "tl-markets", symbol: "tl-markets", peers: "tl-markets", indices: "tl-markets",
 		heatmap: "tl-markets", intelligence: "tl-markets", futures: "tl-markets", universe: "tl-markets",
-		marketData: "tl-markets", alerts: "tl-alerts", execution: "tl-alerts", notifications: "tl-alerts", brokers: "tl-portfolio", patterns: "tl-patterns",
+		marketData: "tl-markets", news: "tl-markets", alerts: "tl-alerts", execution: "tl-alerts", notifications: "tl-alerts", brokers: "tl-portfolio", patterns: "tl-patterns",
 		indicators: "tl-tlscript", pythonIndicators: "tl-python", screener: "tl-screening", providerScreener: "tl-screening",
 		screening: "tl-screening", research: "tl-research",
 	}[family];
@@ -68,7 +68,7 @@ function validateCatalog(catalog) {
 		if (!["status", "activate", "open-access", "reconnect", "getOrigin", "setOrigin", "screenshot", "logs", "services", "appInfo",
 			"ui-enable", "ui-disable", "ui-status", "ui-inspect", "ui-click", "ui-hover", "ui-drag", "ui-scroll", "ui-type", "ui-key",
 			"ui-move", "ui-query", "ui-wait-for", "ui-wait-idle", "ui-press", "ui-screenshot", "ui-set-viewport", "ui-reset-viewport",
-			"ui-cursor", "ui-highlight", "ui-chart-point", "ui-mouse-leave", "ui-wait-stable",
+			"ui-cursor", "ui-highlight", "ui-chart-point", "ui-mouse-leave", "ui-wait-stable", "ui-select-text", "ui-highlight-text", "ui-capabilities",
 			"ui-run", "ui-fill", "ui-select", "ui-check", "ui-upload", "ui-expect", "ui-trace-start", "ui-trace-stop",
 			"ui-dialog", "ui-dialog-wait", "ui-dialog-respond", "ui-download-wait", "ui-popup-wait", "ui-wait-request", "ui-wait-response",
 			"ui-route", "ui-unroute", "ui-codegen-start", "ui-codegen-stop",

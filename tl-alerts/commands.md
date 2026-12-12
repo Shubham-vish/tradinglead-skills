@@ -1,6 +1,6 @@
 # tl-alerts command reference
 
-Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
+Command-catalog snapshot; recheck the addressed tab before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -42,29 +42,25 @@ Effects: **code, network, write**. These are possible consequences, not permissi
 
 ## `notifications.read`
 
-Read where server-alert notifications go: notify enabled, Telegram/WhatsApp link + enabled + mute, browser-push devices, and reach (channels that would receive now). Chart (sidebar) alerts never notify.
+Read where server-alert notifications go: notify enabled, Telegram/WhatsApp link + enabled + mute, browser-push and iPhone (apns) devices, and reach (channels that would receive now). Chart (sidebar) alerts never notify.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 Parameters: `{}`.
 
 ## `notifications.manage`
 
-Change notification channels. link (telegram|whatsapp) returns a one-time URL the user must open and press Start; poll notifications.read for linked. enable/disable/unlink; mute (telegram, duration 1h|4h|morning = until 9 AM IST) and unmute (telegram); test sends a real test message (5 per 10 min). Browser push subscribe is in-app only.
+Change notification channels. link (telegram|whatsapp) returns a one-time URL the user must open and press Start; poll notifications.read for linked. enable/disable/unlink; mute (telegram, duration 1h|4h|morning = until 9 AM IST) and unmute (telegram); test sends a real test message (5 per 10 min). Browser push subscribe is in-app only; iPhones are added only from the TradingLead iPhone app.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `operation` | link\|enable\|disable\|mute\|unmute\|unlink\|test |
-| `channel` | telegram\|whatsapp\|webpush (test: optional = all enabled) |
-| `deviceId` | webpush enable/disable/unlink: device id from notifications.read |
+| `channel` | telegram\|whatsapp\|webpush\|apns (test: optional = all enabled) |
+| `deviceId` | webpush/apns enable/disable/unlink: device id from notifications.read |
 | `duration` | mute only: 1h\|4h\|morning |
 
 ## `alerts.list`

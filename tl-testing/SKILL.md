@@ -1,6 +1,6 @@
 ---
 name: tl-testing
-description: Agent-run testing for TradingLead Desktop. The AI executes real commands through the Desktop bridge CLI, inspects state, captures screenshots and judges pass/fail from YAML suites (smoke, charts, layouts/grid, watchlists/markets, alerts, server alerts and notification channels, indicators, backtesting, optimization, screening, patterns, paper trading, workflows, LLM-judged quality), with isolation, cleanup and a standard report. Also lists the local deterministic unit-test commands. Use for "run smoke", "run backtesting tests", "test TradingLead", tag-filtered runs or authoring a new suite. Owns no product commands.
+description: Agent-run testing for TradingLead Desktop. The AI executes real commands through the Desktop bridge CLI, inspects state, captures screenshots and judges pass/fail from YAML suites (smoke, charts, layouts/grid, watchlists/markets, news and live company data, broker portfolio, alerts, server alerts and notification channels, indicators, backtesting, optimization, screening, patterns, paper trading, workflows, LLM-judged quality), with isolation, cleanup and a standard report. Also lists the local deterministic unit-test commands. Use for "run smoke", "run backtesting tests", "test TradingLead", tag-filtered runs or authoring a new suite. Owns no product commands.
 ---
 
 # TradingLead agent-run testing
@@ -88,7 +88,9 @@ node cli.cjs cancel --tab TAB --request REQUEST_ID
   read in setup.
 - Never save named chart layouts (no delete command exists), never save Pine
   sources to the library, never start paper/practice orders or forward sessions
-  on a real account. TradingLead also has real broker order tickets
+  on a real account. The one exception is the opt-in `portfolio-paper` suite,
+  run only when the user asks: it places one far-from-market LIMIT on the Paper
+  (live market) account and cancels it in teardown. TradingLead also has real broker order tickets
   ([tl-portfolio](../tl-portfolio/SKILL.md)); never open or submit one as part of
   these suites, and never automate the human confirmation button.
 - Run teardown even after a failed assertion. A teardown failure is reported as
@@ -248,6 +250,8 @@ Suites: [smoke](suites/smoke.yaml), [charts](suites/charts.yaml),
 [llm-subjective](suites/llm-subjective.yaml),
 [reads-contract](suites/reads-contract.yaml), [ui-state](suites/ui-state.yaml),
 [market-panels](suites/market-panels.yaml),
+[news-data](suites/news-data.yaml), [portfolio](suites/portfolio.yaml),
+[portfolio-paper](suites/portfolio-paper.yaml) (opt-in),
 [screening-read](suites/screening-read.yaml),
 [write-grant](suites/write-grant.yaml),
 [indicator-lifecycle](suites/indicator-lifecycle.yaml),

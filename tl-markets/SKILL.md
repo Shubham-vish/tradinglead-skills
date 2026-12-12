@@ -1,6 +1,6 @@
 ---
 name: tl-markets
-description: Read and operate TradingLead market panels through discovered commands. Use for watchlists (Watch sidebar grid rows/sort/filter/columns/search, CSV text export, manual row order, row flags, favorite-star lists, selecting lists or rows, creating, adding/removing symbols, renaming/deleting cloud watchlists), Multi Watchlists, symbol company details, peers and peer refresh, published indices and constituents, the market heatmap, Market Intelligence and Futures reports, stock universes/categories and raw OHLCV candles via marketData.getBars. Chart drawing/layout belongs to tl-charts; scanner runs to tl-screening; alerts to tl-alerts.
+description: Read and operate TradingLead market panels through discovered commands. Use for watchlists (Watch sidebar grid rows/sort/filter/columns/search, CSV text export, manual row order, row flags, favorite-star lists, selecting lists or rows, creating, adding/removing symbols, renaming/deleting cloud watchlists), Multi Watchlists, symbol company details, live company profile/NSE data (delivery, price band, option chain, corporate actions) and FII/DII flows, market and per-symbol news headlines and stories, peers and peer refresh, published indices and constituents, the market heatmap, Market Intelligence and Futures reports, stock universes/categories and raw OHLCV candles via marketData.getBars. Chart drawing/layout belongs to tl-charts; scanner runs to tl-screening; alerts to tl-alerts.
 ---
 
 # TradingLead markets: watchlists and market panels
@@ -18,13 +18,15 @@ account; `MARKET_LOADING` means wait and reread.
 | --- | --- | --- |
 | Watch (right sidebar) | `workspace.openSidebar {"panel":"watchlists"}` | `watchlists.getRows/select/setView/removeSymbols/manage` |
 | Symbol details (Watch sidebar Details) | Watch sidebar | `symbol.details` |
+| News (right sidebar, story reader) | `workspace.openSidebar {"panel":"news"}` or bottom `workspace.setPanel {"panel":"news"}` | `news.latest/symbol/story/open` |
+| Liquidity depth (right sidebar) | `workspace.openSidebar {"panel":"liquidity"}` | Visual only; no state command yet |
 | Indices (right sidebar) | `workspace.openSidebar {"panel":"indices"}` | `indices.getState` |
 | Heatmap (right sidebar) | `workspace.openSidebar {"panel":"heatmap"}` | `heatmap.getState/configure` |
 | Peers (bottom tab) | `workspace.setPanel {"panel":"peers","expanded":true}` | `peers.get/configure` |
 | Multi Watchlists (bottom tab) | `workspace.setPanel {"panel":"watchlists","expanded":true}` | `watchlists.multiView` |
 | Market Intelligence (bottom tab) | `workspace.setPanel {"panel":"intelligence","expanded":true}` | `intelligence.catalog/getReport` |
 | Futures (bottom tab) | `workspace.setPanel {"panel":"futures","expanded":true}` | `futures.getReport` |
-| No panel | — | `watchlists.list/create/addSymbols`, `universe.list`, `marketData.getBars` |
+| No panel | — | `watchlists.list/create/addSymbols`, `universe.list`, `marketData.getBars`, `symbol.profile`, `symbol.nse`, `marketData.flows`, `news.latest/symbol/story` |
 
 **Grants.** `symbol.details`, `indices.getState`, `watchlists.multiView` are
 grant-free reads when their change parameter is omitted; pagination is read-only.
@@ -180,6 +182,43 @@ button does: reloads the stored peer data and chart catalog for the current
 symbol and returns `state:"loading", refreshRequested:true`. Poll `peers.get`
 until it settles. It does not scrape upstream sources.
 
+## News, live company profile and NSE data (Desktop)
+
+These fetch live on the user's machine through TradingLead Desktop, need no
+mounted panel and fail with `DESKTOP_REQUIRED` in a browser,
+`DESKTOP_UPDATE_REQUIRED` on an older build, `SOURCE_UNAVAILABLE` when the
+upstream site is unreachable and `SYMBOL_UNSUPPORTED` when there is no data.
+All are reads (no retry key). Cite the `fetchedAt`/`checkedAt` time; these are
+third-party snapshots, not advice.
+
+- `news.latest {"limit":20,"query":"gold"}` — market-wide headlines, newest
+  first (`limit` 1-100, optional title filter). Rows: `id`, `title`, `source`,
+  `published` (epoch ms), `urgency`, `headlineOnly`, `symbols`.
+- `news.symbol {"symbol":"NSE:RELIANCE","limit":10}` — headlines for one symbol
+  on any feed (NSE, FX_IDC, NASDAQ, BINANCE…).
+- `news.story {"id":"…","maxParagraphs":40}` — title, key points, paragraphs
+  (check `truncated`/`totalParagraphs`), categories, related symbols.
+  `headlineOnly:true` rows may have little body text.
+- `news.open {"id":"…","title":"…"}` — shows the story in the in-app reader for
+  the user. The reader closes with its own × button.
+- `symbol.profile {"symbol":"NSE:TCS","sections":["stats","analysts"]}` —
+  any symbol, independent of the chart. Sections: `profile`, `quote` (incl.
+  extended hours), `stats` (market cap, P/E, 52-week, margins, ROE),
+  `earnings` (next date, estimates, history), `analysts` (ratings, targets),
+  `keyFacts`, `news`, `screener` (screener.in tables for Indian equities, last 12
+  columns). Default: profile, quote, stats, earnings, analysts, keyFacts.
+  `refresh:true` bypasses the few-minute cache. Per-part failures appear in
+  `errors` while other sections still return.
+- `symbol.nse {"symbol":"NSE:SBIN","sections":["quote","delivery"]}` — NSE
+  stock or index: `quote` (price band/circuit limits, VWAP, margins, symbol and
+  sector P/E, volatility), `delivery` (latest %, recent history),
+  `optionChain`, `corporateActions` (upcoming/recent), `fiiDii`. Section names
+  are `quote|delivery|options|corporateActions|flows`; omit for all.
+- `marketData.flows {}` — FII/DII cash-market buy/sell/net by date.
+
+Prefer `symbol.profile` over `symbol.details` when you need a symbol other than
+the chart's, or when the panel is collapsed.
+
 ## Multi Watchlists
 
 ```json
@@ -262,7 +301,7 @@ freshness rather than certifying them.
 
 ## UI-only
 
-File/clipboard export and list import dialogs, broker watchlists, the Heatmap
+File/clipboard export and list import dialogs, broker watchlists, the Liquidity pane's book/flow settings, the Heatmap
 Retry button, heatmap historical periods and the secondary Multi/Indices/Peers
 grids' own rows/sort/filter state have no commands (`watchlists.getRows`
 addresses only the primary Watch grid). Do not fake them with

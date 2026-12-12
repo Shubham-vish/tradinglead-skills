@@ -1,6 +1,6 @@
 # tl-markets command reference
 
-Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
+Command-catalog snapshot; recheck the addressed tab before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -151,6 +151,88 @@ Effects: **panel, write**. These are possible consequences, not permissions. Wri
 | Parameter | Contract |
 | --- | --- |
 | `panels` | Optional array of {type:category\|watchlist\|flaglist,name}; [] closes all cards |
+
+## `news.latest`
+
+Latest market-wide headlines (all sources) like the News panel, newest first, fetched live by Desktop (cached about a minute). Each row has id for news.story/news.open. Optional query filters titles.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+| Parameter | Contract |
+| --- | --- |
+| `limit` | Optional 1-100 rows (default 20) |
+| `query` | Optional case-insensitive title filter, 1-80 characters |
+
+## `news.symbol`
+
+Recent headlines for one symbol (any feed: NSE:SBIN, FX_IDC:XAUUSD, NASDAQ:AAPL), as in Company details > News. Each row has id for news.story.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+| Parameter | Contract |
+| --- | --- |
+| `symbol` | Required chart symbol, e.g. NSE:RELIANCE |
+| `limit` | Optional 1-100 rows (default 20) |
+
+## `news.story`
+
+Read one news story: title, source, published time, key points, paragraphs, categories, related symbols and the publisher URL.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+| Parameter | Contract |
+| --- | --- |
+| `id` | Required story id from news.latest or news.symbol |
+| `maxParagraphs` | Optional 1-80 paragraphs (default 40) |
+
+## `news.open`
+
+Open a story in the in-app news reader panel for the user to read (UI only; no data is returned beyond what was opened). Use workspace.openSidebar news for the News panel itself.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **panel, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+| Parameter | Contract |
+| --- | --- |
+| `id` | Required story id from news.latest or news.symbol |
+| `title` | Optional title shown while the story loads |
+
+## `symbol.profile`
+
+Live company details for any symbol, without the panel mounted: profile, quote (incl. extended hours), stats (market cap, P/E, 52-week, margins), earnings (dates, estimates, history), analysts (ratings, targets), keyFacts, news, screener (screener.in tables, Indian equities). Pick sections to keep replies small.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+| Parameter | Contract |
+| --- | --- |
+| `symbol` | Required chart symbol, e.g. NSE:TCS or NASDAQ:AAPL |
+| `sections` | Optional array of profile\|quote\|stats\|earnings\|analysts\|keyFacts\|news\|screener (default profile,quote,stats,earnings,analysts,keyFacts) |
+| `refresh` | Optional true to bypass the few-minute cache |
+
+## `symbol.nse`
+
+NSE data for an Indian stock or index: quote (price band/circuit limits, VWAP, margins, symbol/sector P/E, volatility), delivery % (latest and history), option chain summary, corporate actions (upcoming/recent) and FII/DII flows, as in the Company details NSE cards.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+| Parameter | Contract |
+| --- | --- |
+| `symbol` | Required NSE symbol, e.g. NSE:SBIN or NSE:NIFTY |
+| `sections` | Optional array of quote\|delivery\|options\|corporateActions\|flows (default all available) |
+
+## `marketData.flows`
+
+Market-wide FII/DII cash-market activity (buy, sell, net by date) from NSE, as in the News panel.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Parameters: `{}`.
 
 ## `intelligence.catalog`
 
