@@ -1,6 +1,6 @@
 # tl-charts command reference
 
-Command-catalog snapshot; recheck the addressed tab before use.
+Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -142,6 +142,8 @@ List account-owned research workspaces and cloud status; local copies remain ava
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
 Parameters: `{}`.
 
 ## `layout.workspace`
@@ -150,6 +152,8 @@ Save all panes/strategy settings or open an independent copy in a new tab withou
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **network, navigate, code, quota, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -186,7 +190,7 @@ Effects: **navigate, panel, quota, network, write**. These are possible conseque
 | `horizontal` | 25-75 |
 | `vertical` | 25-75 |
 | `fullscreen` | bool |
-| `sync` | {symbol?,interval?} bools: active pane drives others |
+| `sync` | {symbol?,interval?,drawings?} bools: active pane drives symbol/interval; drawings copy between panes on the same symbol and feed |
 
 ## `layout.saved`
 

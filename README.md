@@ -22,6 +22,7 @@ desktop automation.
 | Strategy | [tl-paper-trading](tl-paper-trading/SKILL.md) | Direct replay-to-trade practice, backtest-derived replay, forward paper and simulated orders |
 | Portfolio | [tl-portfolio](tl-portfolio/SKILL.md) | Real broker accounts (Fyers, Zerodha Kite): holdings, positions, orders, trades, funds, user-confirmed Kite cancel/modify/exit, sign-in and chart overlay; cannot place new orders |
 | Strategy | [tl-strategy-research](tl-strategy-research/SKILL.md) | Deprecated compatibility router to tl-strategy-optimization (no procedure ownership) |
+| Journal | [tl-journal](tl-journal/SKILL.md) | Trade/day/week/month/compass reviews; CRUD for imports, risk plans, playbooks, attachments and saved session evidence; paged trade reads and per-currency reports |
 | Quality | [tl-testing](tl-testing/SKILL.md) | Agent-run testing of TradingLead Desktop: YAML suites of real bridge commands with response/state/visual assertions, isolation and cleanup, reporting, plus the local unit-test commands (owns no commands) |
 
 ## Choose one workflow owner
@@ -52,6 +53,7 @@ outcome. Load a companion only when that part of the task is needed.
 | Trade a replay cursor or manage forward paper | `tl-paper-trading` | `tl-backtesting` for a backtest-derived branch or saved-run management; direct practice needs no strategy run |
 | Read real holdings/positions/orders/funds; propose Kite/Fyers cancel/modify/exit/new orders for the user to confirm; trade the Paper (live market) account | `tl-portfolio` | `tl-paper-trading` for replay/backtest practice and forward paper |
 | Publish an HTML explanation of existing results | `tl-research` | The result's workflow owner for evidence; reporting does not rerun or optimize a strategy |
+| Read, create, update, delete or recover journal entries and saved evidence | `tl-journal` | `tl-portfolio` for broker reads; `tl-paper-trading` for source practice sessions |
 | Test TradingLead itself (run smoke/domain suites, judge results, run unit tests) | `tl-testing` | The domain owner's guide when a failure needs diagnosis |
 
 Authoring source, running a backtest, evaluating robustness and trading paper

@@ -1,6 +1,6 @@
 # tl-screening command reference
 
-Command-catalog snapshot; recheck the addressed tab before use.
+Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -328,6 +328,8 @@ List account-owned saved local scans, recovering cloud copies when available. Up
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
 Parameters: `{}`.
 
 ## `providerScreener.deleteHistory`
@@ -336,6 +338,8 @@ Explicitly delete a saved scan and queue its cloud deletion. Cancel a scan in it
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |

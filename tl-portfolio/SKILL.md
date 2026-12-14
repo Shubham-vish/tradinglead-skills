@@ -30,6 +30,19 @@ Desktop (`DESKTOP_REQUIRED` in a browser). The visible panel is
 
 ## Read recipe
 
+### Trading journal (source additions; rediscover installed availability)
+
+Portfolio's **Trading journal** opens account-wide trade/day/week/month/compass
+reviews without enabling paper trading. **Unified ledger** includes imported
+executions; **Import & backup** offers read-only broker reads, execution CSV,
+practice-session evidence, version-2 backup restore and explicit cloud sync.
+
+Use [tl-journal](../tl-journal/SKILL.md) for all `journal.*` commands:
+review and evidence CRUD, risk plans, playbooks, attachments, saved snapshots
+and per-currency reports. Discover installed commands first; source/docs do not
+certify deployed handlers or cloud receipts. Today's broker fills do not prove
+complete historical positions. Never fetch or place orders merely to annotate.
+
 1. `brokers.list` → pick an account whose `connected` is true.
 2. `brokers.read {"account":"kite","section":"positions"}`. Use
    `status` (orders only), `symbol` (case-insensitive filter) and `limit`

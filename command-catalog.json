@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "source": "isolated-source",
   "commands": [
     {
       "type": "watchlists.getRows",
@@ -306,7 +307,8 @@
       "params": {},
       "effects": [
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "layout.workspace",
@@ -324,7 +326,8 @@
         "code",
         "quota",
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "layout.getState",
@@ -350,7 +353,7 @@
         "horizontal": "25-75",
         "vertical": "25-75",
         "fullscreen": "bool",
-        "sync": "{symbol?,interval?} bools: active pane drives others"
+        "sync": "{symbol?,interval?,drawings?} bools: active pane drives symbol/interval; drawings copy between panes on the same symbol and feed"
       },
       "effects": [
         "navigate",
@@ -942,7 +945,8 @@
       "params": {},
       "effects": [
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "notifications.manage",
@@ -957,7 +961,8 @@
       "effects": [
         "network",
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "brokers.list",
@@ -966,7 +971,8 @@
       "params": {},
       "effects": [
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "brokers.read",
@@ -982,7 +988,8 @@
       "effects": [
         "quota",
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "brokers.trade",
@@ -1008,7 +1015,8 @@
         "quota",
         "network",
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "brokers.paperState",
@@ -1020,7 +1028,8 @@
       },
       "effects": [
         "none"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "brokers.paperSession",
@@ -1035,7 +1044,8 @@
       "effects": [
         "ui",
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "brokers.tradeStatus",
@@ -1047,7 +1057,8 @@
       },
       "effects": [
         "none"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "brokers.signIn",
@@ -1059,7 +1070,8 @@
       "effects": [
         "ui",
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "brokers.manageAccount",
@@ -1074,7 +1086,8 @@
         "ui",
         "network",
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "brokers.chartOverlay",
@@ -1088,7 +1101,141 @@
       },
       "effects": [
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.list",
+      "description": "Read account-owned reviews, saved trade lifecycles or record metadata. Includes explicitly saved paper/replay snapshots, not unfetched sessions or live broker history. Device storage; no broker calls.",
+      "mutates": false,
+      "params": {
+        "section": "Required reviews|trades|imports|plans|playbooks|media|snapshots.",
+        "includeDeleted": "Optional boolean, default false; include retained deleted records.",
+        "source": "Optional exact execution source.",
+        "brokerAccount": "Optional exact broker account reference.",
+        "symbol": "Optional symbol substring.",
+        "offset": "Optional nonnegative row offset.",
+        "limit": "Optional 1-100; default 50."
+      },
+      "effects": [
+        "none"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.get",
+      "description": "Read one review or record, including its revision. Fills and snapshot sessions/trades are paged. Media defaults to metadata; image returns bounded data-URL chunks. Original import evidence is retained separately.",
+      "mutates": false,
+      "params": {
+        "collection": "Required entries|records.",
+        "id": "Required saved record ID.",
+        "includeDeleted": "Optional boolean, default false; include retained deleted records.",
+        "section": "Optional data (default)|original (imports)|image (media).",
+        "sessionId": "Optional exact snapshot session ID to page its trades.",
+        "offset": "Optional row offset, or character offset for image.",
+        "limit": "Optional 1-100 rows; image chunks are fixed at 64000 characters."
+      },
+      "effects": [
+        "none"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.annotate",
+      "description": "Create, replace or recover a trade/day/week/month/compass review at its exact revision. Unsaved UI drafts remain untouched. Saved locally with pending cloud state.",
+      "mutates": true,
+      "params": {
+        "review": "Required {kind,period,title,fields}; optional trade metadata for trade reviews: symbol,side,currency,source,reference,entryTime,exitTime,entryPrice,exitPrice,quantity,amount,pnl,executionTime,executionPrice. Times are epoch milliseconds; unknown numbers null. Fields plan,execution,lesson,next,tags,mood,discipline,status. Compass kind is goals, period compass.",
+        "expectedRevision": "Required current revision, or 0 to create. Read again after conflicts; never guess."
+      },
+      "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.plan",
+      "description": "Create, replace or recover user-recorded initial risk and setup for a saved trade. Never modifies broker orders.",
+      "mutates": true,
+      "params": {
+        "tradeId": "Required ID from journal.list trades.",
+        "plan": "Required {entry,stop,target,quantity,multiplier,costs,setup,notes}; unknown numbers null.",
+        "expectedRevision": "Required current revision, or 0 to create. Read again after conflicts; never guess."
+      },
+      "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.saveRecord",
+      "description": "Create, replace or recover an import, risk plan, playbook, image attachment or session snapshot. Whole-record replacement; exact revision required. Original import evidence retained; conflicting execution IDs rejected atomically. Never modifies source sessions or broker orders.",
+      "mutates": true,
+      "params": {
+        "record": "Required {id,kind,data}. Kinds import|plan|playbook|media|snapshot; see journal skill for schemas. No account or storage metadata accepted.",
+        "expectedRevision": "Required current revision, or 0 to create. Read again after conflicts; never guess."
+      },
+      "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.delete",
+      "description": "Soft-delete one saved review or record at its current revision. Retains evidence and cloud tombstone; no cascade. Derived trades cannot be deleted directly: explicitly delete/correct their import or snapshot. Source ledgers and broker orders are unchanged.",
+      "mutates": true,
+      "params": {
+        "collection": "Required entries|records.",
+        "id": "Required saved record ID.",
+        "expectedRevision": "Required positive current revision."
+      },
+      "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.trade",
+      "description": "Read one derived saved trade with paged allocated fills. Includes saved paper/replay evidence with explicit coverage. Never edits a broker or source ledger.",
+      "mutates": false,
+      "params": {
+        "tradeId": "Required ID from journal.list trades.",
+        "offset": "Optional nonnegative row offset.",
+        "limit": "Optional 1-100; default 50."
+      },
+      "effects": [
+        "none"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.importCsv",
+      "description": "Import at most 10,000 execution rows (2 MB CSV). Deduplicates stable account execution IDs and preserves source evidence. Missing costs/multipliers remain unknown. Deleted imports must be recovered explicitly, not silently recreated.",
+      "mutates": true,
+      "params": {
+        "csv": "Execution CSV with executionId,symbol,side,quantity,price,time,currency and optional product,fees,multiplier.",
+        "source": "Stable source namespace, e.g. kite.",
+        "brokerAccount": "Stable broker account reference; never reuse for another account.",
+        "startsFlat": "Required boolean: true only with confirmed complete history from flat."
+      },
+      "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.report",
+      "description": "Per-currency realised P&L, drawdown, holding times and R from saved imports and included session snapshots. Unknown-start, exit-only, open and unknown-cost trades excluded; no currency conversion or live broker read.",
+      "mutates": false,
+      "params": {
+        "source": "Optional exact execution source.",
+        "brokerAccount": "Optional exact broker account reference.",
+        "symbol": "Optional symbol substring."
+      },
+      "effects": [
+        "none"
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "news.latest",
@@ -1100,7 +1247,8 @@
       },
       "effects": [
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "news.symbol",
@@ -1112,7 +1260,8 @@
       },
       "effects": [
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "news.story",
@@ -1124,7 +1273,8 @@
       },
       "effects": [
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "news.open",
@@ -1137,7 +1287,8 @@
       "effects": [
         "panel",
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "symbol.profile",
@@ -1150,7 +1301,8 @@
       },
       "effects": [
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "symbol.nse",
@@ -1162,7 +1314,8 @@
       },
       "effects": [
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "marketData.flows",
@@ -1171,7 +1324,8 @@
       "params": {},
       "effects": [
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "research.listCapabilities",
@@ -1308,12 +1462,65 @@
       ]
     },
     {
+      "type": "simulation.presetList",
+      "description": "List account-local reusable strategy setups, not result history. No source or execution.",
+      "mutates": false,
+      "permission": "indicators",
+      "params": {
+        "offset": "0-50, default 0.",
+        "limit": "1-50, default 20."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.presetGet",
+      "description": "Read an owned complete setup including local Python source. Does not load a draft or run code.",
+      "mutates": false,
+      "permission": "indicators",
+      "params": {
+        "id": "Saved strategy preset ID."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.presetSave",
+      "description": "Save a complete account-local setup. No strategy execution, chart changes or result-history writes. Requires a top-level retry ID.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "name": "Preset name, 1-100 characters.",
+        "snapshot": "{title,source,parameters,config,strategyMode,bars,range,sessionSchedule}. config is normalized to full simulationConfig including instrument/fees/sizing/risk. range: explicit null (trailing) or inclusive {from,to} epoch ms; sessionSchedule: explicit null (continuous) or user-assumption schema. Active chart context is not pinned.",
+        "id": "Omit for a new copy; existing ID to replace.",
+        "expectedRevision": "Required current revision when replacing."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.presetDelete",
+      "description": "Delete an owned reusable setup only. Current drafts, source libraries and existing runs are untouched. Requires a top-level retry ID.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "id": "Saved strategy preset ID.",
+        "expectedRevision": "Required current revision."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
       "type": "backtesting.practice",
       "description": "Start manual replay trading from the paused chart cursor. Local-only shared virtual balance and clock, up to 10 same-feed/currency instruments, one net position per instrument. Single-stock execution interval may change through guarded native recapture or backtesting.setInterval; multi-stock sessions keep one shared interval. Adding/switching stocks requires explicit chart confirmation or backtesting.addInstrument. No strategy or real orders.",
       "mutates": true,
       "permission": "indicators",
       "params": {
-        "config": "Optional simulation config. Defaults: 100000 virtual units, no automatic brackets, shorting allowed, zero warmup; configured costs still apply.",
+        "config": "Optional simulation config. Defaults: 100000 virtual units, no automatic brackets, shorting allowed, zero warmup; trading costs default to zero (pass config.commissionBps/slippageBps to add them; the user can change them from the tray costs icon (shown only when costs are on) or Details > Costs).",
         "name": "Optional session name up to 80 characters. Defaults to \"<symbol> practice\"."
       },
       "effects": [
@@ -1456,6 +1663,31 @@
       },
       "effects": [
         "none"
+      ]
+    },
+    {
+      "type": "backtesting.research",
+      "description": "Compatibility alias for backtesting.optimize. Run bounded Python or Pine sweep/holdout/rolling walk-forward on a completed run's frozen source/candles. Pine uses actual fills, unchanged execution settings and captured request history only; no Python runtime or new fetches. Poll get section optimization; cancel with cancel. Every segment starts flat; selection uses the chosen training-only objective and constraints. Source lookahead remains unverified.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
+        "expectedRevision": "Current revision.",
+        "mode": "sweep|holdout|walkForward.",
+        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
+        "trainBars": "Required for holdout/walkForward >=2.",
+        "testBars": "Required for holdout/walkForward >=2.",
+        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
+        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
+        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
+        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
+        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
+        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
+        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
+      },
+      "effects": [
+        "code",
+        "write"
       ]
     },
     {
@@ -1765,7 +1997,8 @@
         "quota",
         "network",
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "backtesting.setInterval",
@@ -1782,7 +2015,8 @@
         "quota",
         "network",
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "backtesting.show",
@@ -1817,7 +2051,8 @@
         "code",
         "network",
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "backtesting.removeFromChart",
@@ -1936,7 +2171,8 @@
       },
       "effects": [
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "backtesting.optimizeValidateSymbols",
@@ -1956,7 +2192,8 @@
       },
       "effects": [
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "backtesting.paperPreflight",
@@ -1969,7 +2206,8 @@
       },
       "effects": [
         "none"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "backtesting.paperParity",
@@ -1985,7 +2223,8 @@
       },
       "effects": [
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "backtesting.compareView",
@@ -2002,7 +2241,8 @@
       },
       "effects": [
         "none"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "backtesting.optimizeResume",
@@ -2017,6 +2257,73 @@
         "confirmed": "Must be true."
       },
       "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "backtesting.researchPreview",
+      "description": "Compatibility alias for backtesting.optimizePreview. Read exact frozen candle dates, offsets, workload and validated candidate overrides without strategy execution or baseline changes; evidence-enabled runs may record exposure metadata.",
+      "mutates": false,
+      "params": {
+        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
+        "expectedRevision": "Current revision.",
+        "mode": "sweep|holdout|walkForward.",
+        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
+        "trainBars": "Required for holdout/walkForward >=2.",
+        "testBars": "Required for holdout/walkForward >=2.",
+        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
+        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
+        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
+        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
+        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
+        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
+        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "backtesting.researchMeasure",
+      "description": "Compatibility alias for backtesting.optimizeMeasure. Explicit cancellable calibration: evaluate exactly the first grid candidate on the complete first training window through the actual frozen Python/Pine engine. No accounting/source/chart writes. Poll get.researchMeasurement; cancel with cancel. Low-confidence wall-time interval, not a guaranteed bound. Revision/grid/window changes invalidate it.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
+        "expectedRevision": "Current revision.",
+        "mode": "sweep|holdout|walkForward.",
+        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
+        "trainBars": "Required for holdout/walkForward >=2.",
+        "testBars": "Required for holdout/walkForward >=2.",
+        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
+        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
+        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
+        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
+        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
+        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
+        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
+      },
+      "effects": [
+        "code",
+        "write"
+      ]
+    },
+    {
+      "type": "backtesting.researchRerun",
+      "description": "Compatibility alias for backtesting.optimizeRerun. After explicit confirmation, separately backtest an eligible selected candidate on the original FULL frozen sample, source, history and costs. Reuses test candles: NOT new out-of-sample evidence. Never changes the baseline, applied strategy, source, chart or library; requires a free active slot. Poll get; cancel with cancel.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "Original completed run ID.",
+        "expectedRevision": "Current revision.",
+        "researchId": "Current completed research.id (response key retained); legacy reports without id must rerun optimization.",
+        "fold": "Selected fold 1-5.",
+        "candidate": "Selected eligible candidate 1-12.",
+        "confirmed": "Must be true after user confirms same-sample separate rerun."
+      },
+      "effects": [
+        "code",
         "write"
       ]
     },
@@ -2112,6 +2419,819 @@
       ]
     },
     {
+      "type": "simulation.practice",
+      "description": "Compatibility alias for backtesting.practice. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "config": "See canonical backtesting command.",
+        "name": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.capabilities",
+      "description": "Compatibility alias for backtesting.capabilities. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {},
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.list",
+      "description": "Compatibility alias for backtesting.list. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "search": "See canonical backtesting command.",
+        "offset": "See canonical backtesting command.",
+        "limit": "See canonical backtesting command."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.libraryList",
+      "description": "Compatibility alias for backtesting.libraryList. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "search": "See canonical backtesting command.",
+        "scope": "See canonical backtesting command.",
+        "offset": "See canonical backtesting command.",
+        "limit": "See canonical backtesting command."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.librarySave",
+      "description": "Compatibility alias for backtesting.librarySave. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "expectedLibraryRevision": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.libraryMigrate",
+      "description": "Compatibility alias for backtesting.libraryMigrate. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {},
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.libraryRestore",
+      "description": "Compatibility alias for backtesting.libraryRestore. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedLibraryRevision": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.libraryDelete",
+      "description": "Compatibility alias for backtesting.libraryDelete. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedLibraryRevision": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.libraryUpdate",
+      "description": "Compatibility alias for backtesting.libraryUpdate. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedLibraryRevision": "See canonical backtesting command.",
+        "metadata": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.libraryExport",
+      "description": "Compatibility alias for backtesting.libraryExport. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "runId": "See canonical backtesting command."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.libraryImport",
+      "description": "Compatibility alias for backtesting.libraryImport. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "run": "See canonical backtesting command.",
+        "summary": "See canonical backtesting command.",
+        "detail": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.compare",
+      "description": "Compatibility alias for backtesting.compare. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "runIds": "See canonical backtesting command.",
+        "offset": "See canonical backtesting command.",
+        "limit": "See canonical backtesting command."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.research",
+      "description": "Compatibility alias for backtesting.optimize. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "mode": "See canonical backtesting command.",
+        "grid": "See canonical backtesting command.",
+        "trainBars": "See canonical backtesting command.",
+        "testBars": "See canonical backtesting command.",
+        "folds": "See canonical backtesting command.",
+        "warmupMode": "See canonical backtesting command.",
+        "warmupBars": "See canonical backtesting command.",
+        "objective": "See canonical backtesting command.",
+        "minCompletedPositions": "See canonical backtesting command.",
+        "maxDrawdown": "See canonical backtesting command.",
+        "search": "See canonical backtesting command."
+      },
+      "effects": [
+        "code",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.getChartOptions",
+      "description": "Compatibility alias for backtesting.getChartOptions. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {},
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.setChartOptions",
+      "description": "Compatibility alias for backtesting.setChartOptions. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "options": "See canonical backtesting command.",
+        "range": "See canonical backtesting command.",
+        "action": "See canonical backtesting command.",
+        "previewId": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.run",
+      "description": "Compatibility alias for backtesting.run. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "language": "See canonical backtesting command.",
+        "source": "See canonical backtesting command.",
+        "id": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "parameters": "See canonical backtesting command.",
+        "strategyMode": "See canonical backtesting command.",
+        "config": "See canonical backtesting command.",
+        "bars": "See canonical backtesting command.",
+        "range": "See canonical backtesting command.",
+        "sessionSchedule": "See canonical backtesting command.",
+        "versionSuffix": "See canonical backtesting command.",
+        "shareId": "See canonical backtesting command.",
+        "inputs": "See canonical backtesting command.",
+        "pineSettings": "See canonical backtesting command."
+      },
+      "effects": [
+        "quota",
+        "code",
+        "network",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.get",
+      "description": "Compatibility alias for backtesting.get. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "section": "See canonical backtesting command.",
+        "offset": "See canonical backtesting command.",
+        "limit": "See canonical backtesting command.",
+        "risk": "See canonical backtesting command.",
+        "attemptIndex": "See canonical backtesting command."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.export",
+      "description": "Compatibility alias for backtesting.export. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "offset": "See canonical backtesting command.",
+        "chunkSize": "See canonical backtesting command."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.optimizeReport",
+      "description": "Compatibility alias for backtesting.optimizeReport. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "confirmed": "See canonical backtesting command."
+      },
+      "effects": [
+        "code",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.optimizeReportGet",
+      "description": "Compatibility alias for backtesting.optimizeReportGet. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "reportId": "See canonical backtesting command.",
+        "offset": "See canonical backtesting command.",
+        "chunkSize": "See canonical backtesting command."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.cancel",
+      "description": "Compatibility alias for backtesting.cancel. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "runId": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.replay",
+      "description": "Compatibility alias for backtesting.replay. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "autoStrategy": "See canonical backtesting command.",
+        "startIndex": "See canonical backtesting command.",
+        "preflightManifestSha256": "See canonical backtesting command."
+      },
+      "effects": [
+        "code",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.forward",
+      "description": "Compatibility alias for backtesting.forward. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "autoStrategy": "See canonical backtesting command.",
+        "sessionSchedule": "See canonical backtesting command.",
+        "preflightManifestSha256": "See canonical backtesting command."
+      },
+      "effects": [
+        "code",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.pause",
+      "description": "Compatibility alias for backtesting.pause. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.resume",
+      "description": "Compatibility alias for backtesting.resume. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "catchUp": "See canonical backtesting command."
+      },
+      "effects": [
+        "code",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.step",
+      "description": "Compatibility alias for backtesting.step. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "count": "See canonical backtesting command."
+      },
+      "effects": [
+        "quota",
+        "code",
+        "network",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.back",
+      "description": "Compatibility alias for backtesting.back. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.order",
+      "description": "Compatibility alias for backtesting.order. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "order": "See canonical backtesting command.",
+        "symbol": "See canonical backtesting command.",
+        "alignToNextClose": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.cancelOrder",
+      "description": "Compatibility alias for backtesting.cancelOrder. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "orderId": "See canonical backtesting command.",
+        "symbol": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.replaceOrder",
+      "description": "Compatibility alias for backtesting.replaceOrder. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "orderId": "See canonical backtesting command.",
+        "order": "See canonical backtesting command.",
+        "symbol": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.protect",
+      "description": "Compatibility alias for backtesting.protect. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "protection": "See canonical backtesting command.",
+        "symbol": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.close",
+      "description": "Compatibility alias for backtesting.close. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "quantity": "See canonical backtesting command.",
+        "symbol": "See canonical backtesting command.",
+        "all": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.addInstrument",
+      "description": "Compatibility alias for backtesting.addInstrument. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "symbol": "See canonical backtesting command.",
+        "feed": "See canonical backtesting command."
+      },
+      "effects": [
+        "navigate",
+        "quota",
+        "network",
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "simulation.setInterval",
+      "description": "Compatibility alias for backtesting.setInterval. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "interval": "See canonical backtesting command."
+      },
+      "effects": [
+        "navigate",
+        "quota",
+        "network",
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "simulation.show",
+      "description": "Compatibility alias for backtesting.show. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "tradeId": "See canonical backtesting command.",
+        "symbol": "See canonical backtesting command."
+      },
+      "effects": [
+        "navigate",
+        "quota",
+        "network",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.restoreChartLayout",
+      "description": "Compatibility alias for backtesting.restoreChartLayout. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "confirmed": "See canonical backtesting command."
+      },
+      "effects": [
+        "navigate",
+        "quota",
+        "code",
+        "network",
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "simulation.removeFromChart",
+      "description": "Compatibility alias for backtesting.removeFromChart. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.showSettings",
+      "description": "Compatibility alias for backtesting.showSettings. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command."
+      },
+      "effects": [
+        "panel",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.delete",
+      "description": "Compatibility alias for backtesting.delete. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.applyStrategy",
+      "description": "Compatibility alias for backtesting.applyStrategy. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "language": "See canonical backtesting command.",
+        "source": "See canonical backtesting command.",
+        "sourceId": "See canonical backtesting command.",
+        "revision": "See canonical backtesting command.",
+        "parameters": "See canonical backtesting command.",
+        "title": "See canonical backtesting command.",
+        "version": "See canonical backtesting command.",
+        "shareId": "See canonical backtesting command.",
+        "inputs": "See canonical backtesting command.",
+        "pineSettings": "See canonical backtesting command.",
+        "config": "See canonical backtesting command.",
+        "bars": "See canonical backtesting command.",
+        "range": "See canonical backtesting command.",
+        "strategyMode": "See canonical backtesting command.",
+        "sessionSchedule": "See canonical backtesting command."
+      },
+      "effects": [
+        "quota",
+        "code",
+        "network",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.removeStrategy",
+      "description": "Compatibility alias for backtesting.removeStrategy. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {},
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.appliedStrategy",
+      "description": "Compatibility alias for backtesting.appliedStrategy. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {},
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.setStrategyAutoRerun",
+      "description": "Compatibility alias for backtesting.setStrategyAutoRerun. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "enabled": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.optimizeChecks",
+      "description": "Compatibility alias for backtesting.optimizeChecks. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "attemptId": "See canonical backtesting command.",
+        "manifestSha256": "See canonical backtesting command.",
+        "fold": "See canonical backtesting command.",
+        "candidate": "See canonical backtesting command.",
+        "neighbors": "See canonical backtesting command.",
+        "costScenarios": "See canonical backtesting command.",
+        "budget": "See canonical backtesting command.",
+        "confirmed": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "simulation.optimizeValidateSymbols",
+      "description": "Compatibility alias for backtesting.optimizeValidateSymbols. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "attemptId": "See canonical backtesting command.",
+        "manifestSha256": "See canonical backtesting command.",
+        "fold": "See canonical backtesting command.",
+        "candidate": "See canonical backtesting command.",
+        "symbols": "See canonical backtesting command.",
+        "budget": "See canonical backtesting command.",
+        "confirmed": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "simulation.paperPreflight",
+      "description": "Compatibility alias for backtesting.paperPreflight. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "mode": "See canonical backtesting command."
+      },
+      "effects": [
+        "none"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "simulation.paperParity",
+      "description": "Compatibility alias for backtesting.paperParity. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "mode": "See canonical backtesting command.",
+        "manifestSha256": "See canonical backtesting command.",
+        "confirmed": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "simulation.compareView",
+      "description": "Compatibility alias for backtesting.compareView. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "runIds": "See canonical backtesting command.",
+        "theme": "See canonical backtesting command.",
+        "timeZone": "See canonical backtesting command.",
+        "format": "See canonical backtesting command.",
+        "viewId": "See canonical backtesting command.",
+        "offset": "See canonical backtesting command.",
+        "chunkSize": "See canonical backtesting command."
+      },
+      "effects": [
+        "none"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "simulation.optimizeResume",
+      "description": "Compatibility alias for backtesting.optimizeResume. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "attemptId": "See canonical backtesting command.",
+        "manifestSha256": "See canonical backtesting command.",
+        "confirmed": "See canonical backtesting command."
+      },
+      "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "simulation.researchPreview",
+      "description": "Compatibility alias for backtesting.optimizePreview. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": false,
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "mode": "See canonical backtesting command.",
+        "grid": "See canonical backtesting command.",
+        "trainBars": "See canonical backtesting command.",
+        "testBars": "See canonical backtesting command.",
+        "folds": "See canonical backtesting command.",
+        "warmupMode": "See canonical backtesting command.",
+        "warmupBars": "See canonical backtesting command.",
+        "objective": "See canonical backtesting command.",
+        "minCompletedPositions": "See canonical backtesting command.",
+        "maxDrawdown": "See canonical backtesting command.",
+        "search": "See canonical backtesting command."
+      },
+      "effects": [
+        "none"
+      ]
+    },
+    {
+      "type": "simulation.researchMeasure",
+      "description": "Compatibility alias for backtesting.optimizeMeasure. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "mode": "See canonical backtesting command.",
+        "grid": "See canonical backtesting command.",
+        "trainBars": "See canonical backtesting command.",
+        "testBars": "See canonical backtesting command.",
+        "folds": "See canonical backtesting command.",
+        "warmupMode": "See canonical backtesting command.",
+        "warmupBars": "See canonical backtesting command.",
+        "objective": "See canonical backtesting command.",
+        "minCompletedPositions": "See canonical backtesting command.",
+        "maxDrawdown": "See canonical backtesting command.",
+        "search": "See canonical backtesting command."
+      },
+      "effects": [
+        "code",
+        "write"
+      ]
+    },
+    {
+      "type": "simulation.researchRerun",
+      "description": "Compatibility alias for backtesting.optimizeRerun. Same validation, behavior, grants, cancellation and retry keys.",
+      "mutates": true,
+      "permission": "indicators",
+      "params": {
+        "runId": "See canonical backtesting command.",
+        "expectedRevision": "See canonical backtesting command.",
+        "researchId": "See canonical backtesting command.",
+        "fold": "See canonical backtesting command.",
+        "candidate": "See canonical backtesting command.",
+        "confirmed": "See canonical backtesting command."
+      },
+      "effects": [
+        "code",
+        "write"
+      ]
+    },
+    {
       "type": "workspace.getState",
       "description": "Read this tab's account/permission state and screening source.",
       "mutates": false,
@@ -2147,7 +3267,7 @@
       "description": "Open/collapse a /charts right-sidebar section incl. More items. Layout only, no write grant. Confirm via workspace.getState sidebar.",
       "mutates": false,
       "params": {
-        "panel": "watchlists|indices|heatmap|scanner|grid|patterns|alerts|research|ai|dataWindow|paperTrading|contests|liquidity|news",
+        "panel": "watchlists|indices|heatmap|scanner|grid|patterns|alerts|research|journal|ai|dataWindow|paperTrading|contests|liquidity|news",
         "expanded": "Optional boolean, default true",
         "section": "Optional, alerts only: serveralerts (Runs) or notifications opens the Server alerts dialog on that tab"
       },
@@ -2606,7 +3726,8 @@
       "params": {},
       "effects": [
         "network"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "providerScreener.deleteHistory",
@@ -2618,7 +3739,8 @@
       "effects": [
         "network",
         "write"
-      ]
+      ],
+      "requiresCompactCatalog": true
     },
     {
       "type": "providerScreener.cancel",
@@ -3225,954 +4347,6 @@
         "reset": "Optional array of style and/or visibility. Clear retained appearance overrides for those pages; also copy the corresponding default values into settings."
       },
       "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.presetList",
-      "description": "List account-local reusable strategy setups, not result history. No source or execution.",
-      "mutates": false,
-      "permission": "indicators",
-      "params": {
-        "offset": "0-50, default 0.",
-        "limit": "1-50, default 20."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.presetGet",
-      "description": "Read an owned complete setup including local Python source. Does not load a draft or run code.",
-      "mutates": false,
-      "permission": "indicators",
-      "params": {
-        "id": "Saved strategy preset ID."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.presetSave",
-      "description": "Save a complete account-local setup. No strategy execution, chart changes or result-history writes. Requires a top-level retry ID.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "name": "Preset name, 1-100 characters.",
-        "snapshot": "{title,source,parameters,config,strategyMode,bars,range,sessionSchedule}. config is normalized to full simulationConfig including instrument/fees/sizing/risk. range: explicit null (trailing) or inclusive {from,to} epoch ms; sessionSchedule: explicit null (continuous) or user-assumption schema. Active chart context is not pinned.",
-        "id": "Omit for a new copy; existing ID to replace.",
-        "expectedRevision": "Required current revision when replacing."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.presetDelete",
-      "description": "Delete an owned reusable setup only. Current drafts, source libraries and existing runs are untouched. Requires a top-level retry ID.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "id": "Saved strategy preset ID.",
-        "expectedRevision": "Required current revision."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "backtesting.research",
-      "description": "Run bounded Python or Pine sweep/holdout/rolling walk-forward on a completed run's frozen source/candles. Pine uses actual fills, unchanged execution settings and captured request history only; no Python runtime or new fetches. Poll get section optimization; cancel with cancel. Every segment starts flat; selection uses the chosen training-only objective and constraints. Source lookahead remains unverified.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
-        "expectedRevision": "Current revision.",
-        "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
-      },
-      "effects": [
-        "code",
-        "write"
-      ]
-    },
-    {
-      "type": "backtesting.researchPreview",
-      "description": "Read exact frozen candle dates, offsets, workload and validated candidate overrides without strategy execution or baseline changes; evidence-enabled runs may record exposure metadata.",
-      "mutates": false,
-      "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
-        "expectedRevision": "Current revision.",
-        "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "backtesting.researchMeasure",
-      "description": "Explicit cancellable calibration: evaluate exactly the first grid candidate on the complete first training window through the actual frozen Python/Pine engine. No accounting/source/chart writes. Poll get.researchMeasurement; cancel with cancel. Low-confidence wall-time interval, not a guaranteed bound. Revision/grid/window changes invalidate it.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
-        "expectedRevision": "Current revision.",
-        "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
-      },
-      "effects": [
-        "code",
-        "write"
-      ]
-    },
-    {
-      "type": "backtesting.researchRerun",
-      "description": "After explicit confirmation, separately backtest an eligible selected candidate on the original FULL frozen sample, source, history and costs. Reuses test candles: NOT new out-of-sample evidence. Never changes the baseline, applied strategy, source, chart or library; requires a free active slot. Poll get; cancel with cancel.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Original completed run ID.",
-        "expectedRevision": "Current revision.",
-        "researchId": "Current completed research.id (response key retained); legacy reports without id must rerun optimization.",
-        "fold": "Selected fold 1-5.",
-        "candidate": "Selected eligible candidate 1-12.",
-        "confirmed": "Must be true after user confirms same-sample separate rerun."
-      },
-      "effects": [
-        "code",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.practice",
-      "description": "Start manual replay trading from the paused chart cursor. Local-only shared virtual balance and clock, up to 10 same-feed/currency instruments, one net position per instrument. Single-stock execution interval may change through guarded native recapture or backtesting.setInterval; multi-stock sessions keep one shared interval. Adding/switching stocks requires explicit chart confirmation or backtesting.addInstrument. No strategy or real orders.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "config": "Optional simulation config. Defaults: 100000 virtual units, no automatic brackets, shorting allowed, zero warmup; configured costs still apply.",
-        "name": "Optional session name up to 80 characters. Defaults to \"<symbol> practice\"."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.capabilities",
-      "description": "Discover simulation-only order, accounting, Python signal and causality limits. No broker execution.",
-      "mutates": false,
-      "params": {},
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.list",
-      "description": "Search/page the up to 20 active local backtest/paper runs. Larger saved history is available through libraryList.",
-      "mutates": false,
-      "params": {
-        "search": "Optional title/symbol text, max 100 chars.",
-        "offset": "0-100.",
-        "limit": "1-100; follow nextOffset until null."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.libraryList",
-      "description": "Search/page IndexedDB saved snapshots: max 100 runs / 100 MB per account. May import account cloud copies when available. No source/candles in the listing. Active history has a separate 20-run retention limit, not a concurrency limit.",
-      "mutates": false,
-      "params": {
-        "search": "Optional text, max 100 chars.",
-        "scope": "Optional all|backtest|paper. Paper includes replay and forward; filters before pagination. Storage usage remains account-wide.",
-        "offset": "0-100.",
-        "limit": "1-100; follow nextOffset until null."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.librarySave",
-      "description": "Save a stopped active run into local IndexedDB history and schedule its account cloud copy when signed in. Local success does not confirm cloud storage. No silent eviction.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Active run ID.",
-        "expectedRevision": "Active run revision.",
-        "expectedLibraryRevision": "0 for new copy; current saved revision for replacement."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.libraryMigrate",
-      "description": "Copy stopped legacy active runs safely into IndexedDB without deleting originals or overwriting existing saved snapshots.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {},
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.libraryRestore",
-      "description": "Restore one saved snapshot to a free active slot. Never overwrites active work or starts execution; running sessions restore paused.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Saved ID.",
-        "expectedLibraryRevision": "Current saved revision."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.libraryDelete",
-      "description": "Remove a saved snapshot and schedule deletion of its automatic account cloud copy. The active run and native chart layout are untouched; local deletion does not confirm cloud deletion.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Saved ID.",
-        "expectedLibraryRevision": "Current saved revision."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.libraryUpdate",
-      "description": "Edit a saved snapshot's display name, notes and tags only. Immutable run evidence, active work and cloud layout are unchanged.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Saved ID.",
-        "expectedLibraryRevision": "Current saved revision.",
-        "metadata": "{name?:max100,notes?:max2000,tags?:up to10 strings max30}."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.libraryExport",
-      "description": "Read one locally saved snapshot's full payload, summary and display metadata so it can be backed up to the cloud or exported to a file. Active work, chart and cloud layout are unchanged.",
-      "mutates": false,
-      "params": {
-        "runId": "Saved ID."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.libraryImport",
-      "description": "Import a run payload from a cloud backup or exported file as a NEW local saved snapshot, so saved history survives a browser change. Never overwrites active work; a run already saved on this device is rejected. Requires the local indicator grant and retry key.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "run": "Full saved run payload (as returned by libraryExport).",
-        "summary": "Saved run summary projection from libraryExport.",
-        "detail": "Optional display metadata {name?:max100,notes?:max2000,tags?:up to10 strings max30}."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.compare",
-      "description": "Compare 2-4 same-sample saved snapshots. Metrics/assumptions are byte-bounded; follow nextOffset until null.",
-      "mutates": false,
-      "params": {
-        "runIds": "2-4 distinct saved run IDs.",
-        "offset": "0-3, default0.",
-        "limit": "1-4, default4; response byte budget may return fewer."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.research",
-      "description": "Run bounded Python or Pine sweep/holdout/rolling walk-forward on a completed run's frozen source/candles. Pine uses actual fills, unchanged execution settings and captured request history only; no Python runtime or new fetches. Poll get section optimization; cancel with cancel. Every segment starts flat; selection uses the chosen training-only objective and constraints. Source lookahead remains unverified.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
-        "expectedRevision": "Current revision.",
-        "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
-      },
-      "effects": [
-        "code",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.getChartOptions",
-      "description": "Read saved options, effective preview options, preview owner/ID/validity, active date selection and range handle IDs. Never executes a strategy.",
-      "mutates": false,
-      "params": {},
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.setChartOptions",
-      "description": "Save account-local chart appearance/date selection, or preview/apply/cancel appearance edits without strategy execution. Preview does not persist; competing settings owners are refused. Runtime disposal clears agent previews; cancellation after a save is not rollback.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "options": "Partial {visible,scope:all|selected,markers,labels:none|selected|all,tradeLabels,connections,riskLevels,openPosition,replayCutoff,paperClosedTrades,paperActivePosition,textClosedSide|Price|Pnl|Reason,textActiveSide|Price|Pnl (which label lines show),styles,drawing,scriptPlots,scriptDrawings}. tradeLabels is an independent boolean eye for entry/exit boxes (compact marker text in compact mode), preserving labels mode, arrows, exact fills, paths, position badges, protection and orders. scriptPlots maps keys from get.chartProjection.pineVisuals.plots to boolean visibility (512 saved keys maximum; each key at most 512 characters). scriptDrawings toggles Pine drawings, effects and tables; trade labels remain independent. Toggles boolean; replayCutoff defaults false and controls the line and timestamp together. Styles maps profit|loss|selected|stop|target|entry|cutoff to partial {color,width:1-4,style:0(solid)|1(dotted)|2(dashed),visible}. Drawing defaults are in capabilities.chartOptions.drawing: arrowMode compact|adjustable; arrowHeight8-300, arrowMargin0-100, labelGap0-200 (% candle range); arrowWidth/fillMarkWidth1-6px; fontSize/positionFontSize/pathFontSize8-24px; leaderWidth1-4px, leaderStyle0-2, leaderColor/pathTextColor auto or native color, pathBold/pathItalic boolean; fillMarkBars1-10 candles; fillMarkStyle0-2; fillMarks/bold/italic boolean; cutoffTransparency integer0-100 (0 opaque,100 line hidden; timestamp unaffected); buy/sell arrow/text/fill colors, profit/loss text colors, position/quantity backgrounds, quantityTextColor, cutoffLabelTextColor and cutoffLabelBackground accept auto or hex/rgb/rgba. Cutoff line color is styles.cutoff.color; timestamp colors are independent. Nested patches merge; appearance never changes execution or ledger data.",
-        "range": "Optional {from,to} epoch ms inclusive, visible to seed loaded visible closed candles, or null to clear.",
-        "action": "Optional save (default)|preview|apply|cancel. Preview replaces this owner's staged appearance patch. Apply persists that patch; cancel restores saved appearance. Date ranges are save-only.",
-        "previewId": "Required for preview/apply/cancel: 1-80 letters, numbers, underscores or hyphens. Reuse within one preview session, with a fresh retry key for each action. Omit for save."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.run",
-      "description": "Start a Python or Pine strategy() backtest on captured closed candles. Returns preparing; poll get. Pine preserves its own fills, fees, quantity and equity without re-simulation; Python uses the shared signal engine. Requires local indicator/backtesting grant/retry key.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "language": "python (default) or pine.",
-        "source": "Python calculate source, or Pine strategy() source when language is pine, OR use a saved id.",
-        "id": "Saved Python (py_) or Pine (pine_) source id instead of source.",
-        "expectedRevision": "Optional saved source revision.",
-        "parameters": "Python only: validated JSON parameters, including bounded nested objects/arrays; _simulation is reserved. Optimization sweep candidates remain scalar.",
-        "strategyMode": "Python: vectorized (default) or sequential. Pine: vectorized only.",
-        "config": "Python only: optional capabilities.config fields. Pine uses its declaration and pineSettings.",
-        "bars": "2-20000, default20000; Python sequential max/default250.",
-        "range": "Optional inclusive {from,to} epoch ms, null fetches latest closed source candles up to bars or source exhaustion, omitted uses chart selection. Apply pins this choice for reruns, including symbol/timeframe changes. Zoom never changes the tested period.",
-        "sessionSchedule": "Optional user-assumption schedule inherited by paper branches; intraday backtest bars must match pinned hours/grid, including specialSessions. Does not synthesize or filter candles.",
-        "versionSuffix": "Optional short version label appended to the run title (e.g. \"aggressive\" → \"Name - aggressive\") so different parameter variants stay distinguishable on the chart legend and in history.",
-        "shareId": "Pine only: accessible shared strategy ID instead of source/saved id. Visible or code-hidden. Access is checked on every run; uses the latest accessible published revision.",
-        "inputs": "Pine only: typed input values keyed by declared variable ID. Defaults come from the source or saved source inputs.",
-        "pineSettings": "Pine only: explicit overrides {initial_capital,default_qty_type:fixed|cash|percent_of_equity,default_qty_value,commission_type:percent|cash_per_contract|cash_per_order,commission_value,slippage:integer ticks,pyramiding:0-100,margin_long:0-100,margin_short:0-100}. Omit to preserve strategy() defaults; no generic brackets or costs are added."
-      },
-      "effects": [
-        "quota",
-        "code",
-        "network",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.get",
-      "description": "Read status, accounting, pending orders, prefix-safe position analytics and paged ledger/equity/optimization. Analytics details: first 25 rows each with totals/truncation. Optional explicit regular-sampling assumptions enable annualized risk statistics. No source or raw candles.",
-      "mutates": false,
-      "params": {
-        "runId": "Owned run ID.",
-        "section": "trades|events|equity|optimization|candidateChecks, default trades. Legacy research is accepted; both return section:research and the existing research summary. candidateChecks pages all retained compact check reports; full frozen plans/accounts remain in stopped exports.",
-        "offset": "Nonnegative page offset.",
-        "limit": "1-100, default 50; optimization pages use nextOffset until null.",
-        "risk": "Optional explicit {samplesPerYear,expectedIntervalMs,riskFreeRateAnnual,samplingBasis?:regular|sessionBars,sessionSchedule?}. sessionBars requires a user calendar and complete observed 1-240 minute grid. No inferred 252 or invented gap returns.",
-        "attemptIndex": "Optional nonnegative zero-based retained attempt index; only with section optimization/research. Latest remains the backwards research alias."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.export",
-      "description": "Read a full owned local export in bounded JSON-text chunks, including pinned source/candles. Run must be stopped; keep expectedRevision fixed and concatenate text by offset.",
-      "mutates": false,
-      "params": {
-        "runId": "Owned stopped run ID.",
-        "expectedRevision": "Current revision, fixed across all chunks.",
-        "offset": "UTF-16 code-unit offset, default 0.",
-        "chunkSize": "1-16000 code units, default 16000."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.optimizeReport",
-      "description": "Explicitly reconstruct every recorded optimization evaluation from frozen inputs using the installed engine, without modifying baseline, selection or saved runs. Includes all recorded trades/events/equity in a styled offline HTML report. Reports mismatched original metrics; never tests unselected holdout candidates. One session-only report per account; export to retain. Poll optimizeReportGet; cancel with cancel.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Completed active optimization run.",
-        "expectedRevision": "Current run revision.",
-        "confirmed": "Must be true: this executes frozen strategy segments again. Requires indicator execution grant."
-      },
-      "effects": [
-        "code",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.optimizeReportGet",
-      "description": "Read detailed report progress or download complete HTML in revision/report-pinned UTF-16 chunks. Does not execute source. 8 Mi-character evidence / 24 Mi-character HTML limits; over-limit generation fails without truncation. No cloud write.",
-      "mutates": false,
-      "params": {
-        "runId": "Owned active run.",
-        "expectedRevision": "Current frozen run revision.",
-        "reportId": "Required when reading HTML chunks; ID from generation/status.",
-        "offset": "Optional HTML offset; omit for status. Begin at 0, follow nextOffset until null.",
-        "chunkSize": "1-16000 UTF-16 code units; default 16000."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.cancel",
-      "description": "Request cancellation of an active backtest. Poll get for terminal status; partial results are not a completed run.",
-      "mutates": false,
-      "params": {
-        "runId": "Owned running ID."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.replay",
-      "description": "Create a fresh paper-replay branch from a completed backtest using identical frozen candles/settings. Starts flat by default; automatic strategy is explicit. Never live orders.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Completed backtest ID.",
-        "autoStrategy": "Optional boolean, default false.",
-        "startIndex": "Optional initial historical candle index.",
-        "preflightManifestSha256": "Optional exact reviewed automatic-paper manifest SHA-256; rejects source/settings/runtime/data/session/revision drift."
-      },
-      "effects": [
-        "code",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.forward",
-      "description": "Start local forward PAPER from a completed backtest on its fresh live 1-240 minute chart. Seeds flat; manual by default, optional sequential Python. No broker orders.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Completed backtest ID.",
-        "autoStrategy": "Optional boolean, default false.",
-        "sessionSchedule": "Optional {timeZone,weekdays:[ISO1-7],open:HH:mm,close:HH:mm,holidays:[YYYY-MM-DD],specialSessions:[{date,open,close}],source:user-assumption,label?}. Date overrides replace regular hours even on holidays/weekends. Omit inherits source-run defaults; null uses strict continuous intervals. Pinned for life of forward run.",
-        "preflightManifestSha256": "Optional exact reviewed automatic-paper manifest SHA-256; rejects source/settings/runtime/data/session/revision drift."
-      },
-      "effects": [
-        "code",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.pause",
-      "description": "Stop a forward-paper clock without closing exposure or deleting orders. Never auto-resumes.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Forward run ID.",
-        "expectedRevision": "Current revision."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.resume",
-      "description": "Explicitly resume paused forward paper on the original fresh live chart. Stale data/corrections/gaps block it. Missed contiguous candles require explicit catchUp.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Forward run ID.",
-        "expectedRevision": "Current revision.",
-        "catchUp": "Optional boolean, default false; account for up to 100 missed contiguous closed candles."
-      },
-      "effects": [
-        "code",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.step",
-      "description": "Advance historical replay. Manual practice fetches the next bounded page from its saved feed when captured candles run out, retaining the same account. Inspect paper.history for waiting/search limits. Backtest-derived replay remains frozen; automatic sequential mode steps exactly one. Forward paper advances only from its feed. No next candle means no fill.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Replay ID.",
-        "expectedRevision": "Required current run revision.",
-        "count": "1-100, default 1; automatic sequential mode requires 1."
-      },
-      "effects": [
-        "quota",
-        "code",
-        "network",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.back",
-      "description": "Rewind manual practice replay to the state before its last Next/Play step: the candle, fills, orders and balance from that step and anything placed since are undone. Saved with the session (recent steps, bounded in size); unavailable after history is rolled or the interval changes.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Replay ID.",
-        "expectedRevision": "Required current run revision."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.order",
-      "description": "Submit an entry/exit for MANUAL replay or running manual forward paper. Replay market orders fill at the current revealed close with costs; other orders and protection use later candles. Forward fills require a candle opening after the decision. Inspect orderExecution for filled/rejected immediate outcomes.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Replay/forward ID.",
-        "expectedRevision": "Current run revision.",
-        "order": "{side:buy|sell,type,quantity,limitPrice?,stopPrice?,stopLoss?,takeProfit?,trailingStopPct?,reduceOnly?}",
-        "symbol": "Optional captured paper-session instrument; defaults to the displayed instrument (pending orders infer their instrument).",
-        "alignToNextClose": "Optional boolean (manual replay). When this stock has no candle closing at the shared clock (PAPER_MARKET_CLOSED), first step the shared clock to its next close, then fill there. Rejected unchanged with PAPER_ALIGN_INTERRUPTED if those steps would fill orders or trigger protection; returns aligned:{steps,from,clock}."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.cancelOrder",
-      "description": "Cancel a pending paper order; filled orders cannot be cancelled. Forward cancellation is queued for candles opening after the decision; earlier terms remain effective.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Replay/forward ID.",
-        "expectedRevision": "Current run revision.",
-        "orderId": "Pending order ID.",
-        "symbol": "Optional captured paper-session instrument; defaults to the displayed instrument (pending orders infer their instrument)."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.replaceOrder",
-      "description": "Replace pending paper order terms atomically; invalid input preserves the original. Forward amendments are queued by decision time, never backdated into the forming candle.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Replay/forward ID.",
-        "expectedRevision": "Current run revision.",
-        "orderId": "Pending order ID.",
-        "order": "Full replacement order, same fields as simulation.order.",
-        "symbol": "Optional captured paper-session instrument; defaults to the displayed instrument (pending orders infer their instrument)."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.protect",
-      "description": "Change paper position protection. Forward changes are queued for candles opening after the decision. No broker call; inspect pendingProtection for queued terms.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Replay/forward ID.",
-        "expectedRevision": "Current run revision.",
-        "protection": "{stopLoss?:positive|null,takeProfit?:positive|null,trailingStopPct?:0-99}",
-        "symbol": "Optional captured paper-session instrument; defaults to the displayed instrument (pending orders infer their instrument)."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.close",
-      "description": "Explicit full/partial reduce-only close. Manual replay fills at the current revealed close with costs, including the final candle; inspect orderExecution for filled/rejected outcomes. Automatic replay and forward closes remain queued for subsequent eligible candles. Never auto-liquidates at end of history.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Replay/forward ID.",
-        "expectedRevision": "Current run revision.",
-        "quantity": "Optional positive quantity, default full position.",
-        "symbol": "Optional captured paper-session instrument; defaults to the displayed instrument (pending orders infer their instrument).",
-        "all": "Optional boolean: close every position in this replay account atomically at current closes. Cannot combine with symbol or quantity; stale markets reject the entire request."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.addInstrument",
-      "description": "Add (or switch to) a stock in a manual practice session, exactly like the chart's Continue replay confirmation: captures that stock's candles up to the shared replay clock on the session's feed/interval, keeps the clock, balance and positions, then shows it on the chart. Same feed and account currency only; up to 10 instruments. Never reveals candles after the clock.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Manual practice replay ID.",
-        "expectedRevision": "Current run revision.",
-        "symbol": "Instrument ticker on the session's feed.",
-        "feed": "Optional; must equal the session's feed (other feeds are rejected, never switched)."
-      },
-      "effects": [
-        "navigate",
-        "quota",
-        "network",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.setInterval",
-      "description": "Change a single-stock manual practice session's execution interval, exactly like the guarded native interval recapture: recaptures the same symbol at the new interval up to the replay clock (coarser candles that straddle the clock stay hidden until they close) and carries balance, position and ledger. Multi-stock sessions, pending orders and open positions overlapping the new candle are rejected unchanged.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Manual practice replay ID.",
-        "expectedRevision": "Current run revision.",
-        "interval": "Chart interval such as 1, 5, 15, 60, 240, 1D/D, 1W/W or 1M/M."
-      },
-      "effects": [
-        "navigate",
-        "quota",
-        "network",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.show",
-      "description": "Restore the run's feed/symbol/interval, wait for native history, then focus its fills. Restores replay cutoff for replay runs; clears cutoff for batch. No provider fallback or removal of user drawings.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Owned run ID.",
-        "tradeId": "Optional closed trade to focus.",
-        "symbol": "Optional captured paper-session instrument; defaults to the displayed instrument (pending orders infer their instrument)."
-      },
-      "effects": [
-        "navigate",
-        "quota",
-        "network",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.restoreChartLayout",
-      "description": "Explicitly replace the active pane with a run's captured native layout and indicator definitions as a new unnamed layout. Does not overwrite the original named layout or rerun the backtest. Requires the original feed, no applied strategy/replay/appearance edits, and confirmation to discard the current pane's unsaved view. Returns loadRequested; verify chart.getState, then show the result separately.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Owned stopped backtest ID with chartBinding.restoration=snapshot-captured.",
-        "expectedRevision": "Current run revision.",
-        "confirmed": "Must be true after confirming replacement of the current pane."
-      },
-      "effects": [
-        "navigate",
-        "quota",
-        "code",
-        "network",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.removeFromChart",
-      "description": "Detach this run's chart overlays only. Retains the run, trades, source and saved history; use show to add it again. Does not stop paper execution or alter replay time.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Currently displayed owned run ID."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.showSettings",
-      "description": "Open the displayed run's native in-chart settings dialog. Visibility, arrows, lines, labels and risk-level controls do not rerun or delete optimization.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Currently displayed owned run ID."
-      },
-      "effects": [
-        "panel",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.delete",
-      "description": "Delete one non-running active simulation and schedule deletion of its automatic account cloud copy. Saved History, native chart layouts and script libraries remain unchanged; local deletion does not confirm cloud deletion.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Owned run ID.",
-        "expectedRevision": "Current run revision."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.applyStrategy",
-      "description": "Apply a Python or TLScript-Pine strategy to the chart like an indicator and immediately run it. Only one strategy applies at a time: every apply (edited source, new inputs/parameters or a different script) replaces the applied one in place, cancels any in-flight run of the old version and reruns, keeping the auto-rerun choice. It reruns on chart symbol/timeframe change (newest run wins). The Backtesting panel shows the latest live run; the previous result stays dimmed until the rerun settles.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "language": "python (default) or pine.",
-        "source": "Strategy source to apply (required).",
-        "sourceId": "Optional saved source id, for opening it in Studio.",
-        "revision": "Optional saved source revision.",
-        "parameters": "Optional Python JSON parameters.",
-        "title": "Optional display title (defaults to the strategy's own name).",
-        "version": "Optional short version label shown after the name (e.g. \"aggressive\") so different parameter variants stay distinguishable on the chart legend.",
-        "shareId": "Pine only: accessible shared strategy ID instead of source/saved id. Visible or code-hidden. Access is checked on every run; uses the latest accessible published revision.",
-        "inputs": "Pine only: typed input values keyed by declared variable ID. Defaults come from the source or saved source inputs.",
-        "pineSettings": "Pine only: explicit overrides {initial_capital,default_qty_type:fixed|cash|percent_of_equity,default_qty_value,commission_type:percent|cash_per_contract|cash_per_order,commission_value,slippage:integer ticks,pyramiding:0-100,margin_long:0-100,margin_short:0-100}. Omit to preserve strategy() defaults; no generic brackets or costs are added.",
-        "config": "Python only: optional capabilities.config fields. Pine uses its declaration and pineSettings.",
-        "bars": "2-20000, default20000; Python sequential max/default250.",
-        "range": "Optional inclusive {from,to} epoch ms, null fetches latest closed source candles up to bars or source exhaustion, omitted uses chart selection. Apply pins this choice for reruns, including symbol/timeframe changes. Zoom never changes the tested period.",
-        "strategyMode": "Python: vectorized (default) or sequential. Pine: vectorized only.",
-        "sessionSchedule": "Optional user-assumption schedule inherited by paper branches; intraday backtest bars must match pinned hours/grid, including specialSessions. Does not synthesize or filter candles."
-      },
-      "effects": [
-        "quota",
-        "code",
-        "network",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.removeStrategy",
-      "description": "Remove the strategy currently applied to the chart. Its last backtest run and saved history are retained.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {},
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.appliedStrategy",
-      "description": "Read the strategy currently applied to the chart, if any, including liveRunId (newest run, null until a rerun is accepted), previousRunId (last completed result kept while rerunning), runContext ({symbol,resolution} being computed), status (applied/running/error), error and autoRerun.",
-      "mutates": false,
-      "params": {},
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.setStrategyAutoRerun",
-      "description": "Enable or disable automatic recomputation of the applied strategy when the chart symbol/timeframe changes.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "enabled": "Boolean; false disables auto-rerun."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.optimizeChecks",
-      "description": "Explicit bounded neighboring-parameter/cost checks of one exact selected candidate on its pinned training window only. Actual frozen Pine/Python executions, independent accounts, per-trial failures/drawdown/count/fees sensitivity; no confidence or test peeks.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Completed baseline.",
-        "expectedRevision": "Current revision.",
-        "attemptId": "Retained completed attempt ID.",
-        "manifestSha256": "Exact attempt SHA-256.",
-        "fold": "Selected fold1-5.",
-        "candidate": "Selected candidate1-12.",
-        "neighbors": "0-11 single-key typed overrides around selected values.",
-        "costScenarios": "Explicit cost override objects; Python commissionBps/commissionFixed/slippageBps; Pine commission_type/commission_value/slippage.",
-        "budget": "Explicit1-12 covering (neighbors+1) times scenarios; 1000 prefix cap.",
-        "confirmed": "Must be true."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.optimizeValidateSymbols",
-      "description": "Explicit independent validation of a finite reviewed watchlist-symbol list on exact feed/interval/session/training dates. Read-only history capture with full coverage; frozen per-symbol manifests/accounts. Unsupported source or secondary universe fails honestly, never original-symbol replacement. No pooled capital/portfolio returns.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Completed baseline.",
-        "expectedRevision": "Current revision.",
-        "attemptId": "Retained completed attempt.",
-        "manifestSha256": "Exact attempt SHA-256.",
-        "fold": "Selected fold1-5.",
-        "candidate": "Selected candidate1-12.",
-        "symbols": "Explicit1-12 unique exact symbols whose source metadata is available.",
-        "budget": "Exact symbols.length;1000 prefix cap.",
-        "confirmed": "Must be true."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.paperPreflight",
-      "description": "Review an exact completed frozen run for automatic paper, including successful candidate-rerun provenance/source/typed inputs/costs/runtime/data/session/revision and strong manifest. Does not run parity or any strategy.",
-      "mutates": false,
-      "params": {
-        "runId": "Exact successful completed run.",
-        "expectedRevision": "Current revision.",
-        "mode": "replay|forward."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.paperParity",
-      "description": "Optional explicit full-frozen-sample vectorized/sequential Python parity evaluation in two independent accounts. Requires exact reviewed paper manifest, all candles within250 or reject, no truncation. Reports actual differences, never guarantees parity. Pine automatic remains unsupported.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Exact successful completed run.",
-        "expectedRevision": "Reviewed revision.",
-        "mode": "replay|forward.",
-        "manifestSha256": "Exact preflight SHA-256.",
-        "confirmed": "Must be true."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.compareView",
-      "description": "Read/export the complete reviewed compatible saved-run equity/drawdown/position paths with exact samples, axes, timezone, theme, legend and strong manifests. Local self-contained JSON/SVG/HTML, not native chart image capture. No execution.",
-      "mutates": false,
-      "params": {
-        "runIds": "2-4 distinct saved IDs.",
-        "theme": "light|dark, default light.",
-        "timeZone": "Explicit IANA timezone, default UTC.",
-        "format": "json|svg|html, default json.",
-        "viewId": "Pinned view ID for subsequent chunks.",
-        "offset": "0-25165824 UTF-16 code units; begin at 0.",
-        "chunkSize": "1-16000, default16000."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.optimizeResume",
-      "description": "Explicitly resume the latest interrupted/cancelled/failed sampled attempt. Exact manifest/source/runtime/data/search must match; completed and failed trial IDs are never reexecuted. No setup edits accepted.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Owned completed baseline.",
-        "expectedRevision": "Current revision.",
-        "attemptId": "Latest sampled attempt ID.",
-        "manifestSha256": "Exact original strong manifest digest.",
-        "confirmed": "Must be true."
-      },
-      "effects": [
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.researchPreview",
-      "description": "Read exact frozen candle dates, offsets, workload and validated candidate overrides without strategy execution or baseline changes; evidence-enabled runs may record exposure metadata.",
-      "mutates": false,
-      "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
-        "expectedRevision": "Current revision.",
-        "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
-      },
-      "effects": [
-        "none"
-      ]
-    },
-    {
-      "type": "simulation.researchMeasure",
-      "description": "Explicit cancellable calibration: evaluate exactly the first grid candidate on the complete first training window through the actual frozen Python/Pine engine. No accounting/source/chart writes. Poll get.researchMeasurement; cancel with cancel. Low-confidence wall-time interval, not a guaranteed bound. Revision/grid/window changes invalidate it.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
-        "expectedRevision": "Current revision.",
-        "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
-      },
-      "effects": [
-        "code",
-        "write"
-      ]
-    },
-    {
-      "type": "simulation.researchRerun",
-      "description": "After explicit confirmation, separately backtest an eligible selected candidate on the original FULL frozen sample, source, history and costs. Reuses test candles: NOT new out-of-sample evidence. Never changes the baseline, applied strategy, source, chart or library; requires a free active slot. Poll get; cancel with cancel.",
-      "mutates": true,
-      "permission": "indicators",
-      "params": {
-        "runId": "Original completed run ID.",
-        "expectedRevision": "Current revision.",
-        "researchId": "Current completed research.id (response key retained); legacy reports without id must rerun optimization.",
-        "fold": "Selected fold 1-5.",
-        "candidate": "Selected eligible candidate 1-12.",
-        "confirmed": "Must be true after user confirms same-sample separate rerun."
-      },
-      "effects": [
-        "code",
         "write"
       ]
     }

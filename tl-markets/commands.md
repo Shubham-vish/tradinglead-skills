@@ -1,6 +1,6 @@
 # tl-markets command reference
 
-Command-catalog snapshot; recheck the addressed tab before use.
+Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -159,6 +159,8 @@ Latest market-wide headlines (all sources) like the News panel, newest first, fe
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
 | Parameter | Contract |
 | --- | --- |
 | `limit` | Optional 1-100 rows (default 20) |
@@ -170,6 +172,8 @@ Recent headlines for one symbol (any feed: NSE:SBIN, FX_IDC:XAUUSD, NASDAQ:AAPL)
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -183,6 +187,8 @@ Read one news story: title, source, published time, key points, paragraphs, cate
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
 | Parameter | Contract |
 | --- | --- |
 | `id` | Required story id from news.latest or news.symbol |
@@ -195,6 +201,8 @@ Open a story in the in-app news reader panel for the user to read (UI only; no d
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **panel, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
 | Parameter | Contract |
 | --- | --- |
 | `id` | Required story id from news.latest or news.symbol |
@@ -206,6 +214,8 @@ Live company details for any symbol, without the panel mounted: profile, quote (
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -220,6 +230,8 @@ NSE data for an Indian stock or index: quote (price band/circuit limits, VWAP, m
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
 | Parameter | Contract |
 | --- | --- |
 | `symbol` | Required NSE symbol, e.g. NSE:SBIN or NSE:NIFTY |
@@ -231,6 +243,8 @@ Market-wide FII/DII cash-market activity (buy, sell, net by date) from NSE, as i
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 Parameters: `{}`.
 

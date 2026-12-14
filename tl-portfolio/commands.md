@@ -1,6 +1,6 @@
 # tl-portfolio command reference
 
-Command-catalog snapshot; recheck the addressed tab before use.
+Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -12,6 +12,8 @@ List broker accounts this Desktop can read (Portfolio panel): Fyers chart-feed l
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
 Parameters: `{}`.
 
 ## `brokers.read`
@@ -20,6 +22,8 @@ Read live broker data for one account from brokers.list: holdings, positions, or
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **quota, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -35,6 +39,8 @@ kite|fyers: open a real order dialog/ticket; nothing is sent until the user clic
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **ui, quota, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -59,6 +65,8 @@ Read the Paper (live market) account: whether it is turned on, the running sessi
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
 | Parameter | Contract |
 | --- | --- |
 | `limit` | Optional 1-100 saved sessions (default 20) |
@@ -70,6 +78,8 @@ Manage the Paper (live market) account like the Paper sessions panel: enable|dis
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **ui, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -85,6 +95,8 @@ Poll a brokers.trade request: pending (dialog still open), dismissed (user decli
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
 | Parameter | Contract |
 | --- | --- |
 | `requestId` | Required requestId from brokers.trade |
@@ -97,6 +109,8 @@ Open the broker's own sign-in window so the user can (re)connect: kite (Zerodha)
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **ui, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
 | Parameter | Contract |
 | --- | --- |
 | `account` | Required kite\|fyers-local\|fyers-account |
@@ -107,6 +121,8 @@ Rename (nickname) or remove an extra Fyers portfolio account from brokers.list. 
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **ui, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -120,6 +136,8 @@ Show or hide broker positions/orders/trades on the chart (Portfolio 'On chart' s
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
