@@ -87,7 +87,7 @@
       "description": "Read bounded mounted company/fundamentals without write access; expanded changes require active account write access and a retry key. No automatic fetch while collapsed.",
       "mutates": false,
       "params": {
-        "expanded": "Optional boolean; poll after opening"
+        "expanded": "Optional boolean; poll after opening. With the watchlist closed, true opens the floating Details window"
       },
       "effects": [
         "panel",
@@ -903,11 +903,11 @@
     },
     {
       "type": "execution.read",
-      "description": "Read hosted (server-side) execution, separate from chart alerts: capabilities (readiness, kinds, languages, data sources, limits, groups), a preview, runs, one run, a run's events, groups or one group. what:definition builds, without saving, the exact definition v1 the Cloud alert form would create from a short spec (price level, trend line or Pine/Python script; one ticker or a Pine group up to 100 tickers)",
+      "description": "Cloud alerts: preflight a spec without saving or uploading scripts. Returns readyForPreview, source options, blockers and the definition if ready. A successful preview is still required. definition builds directly. Also read capabilities, previews, runs, events and groups.",
       "mutates": false,
       "params": {
-        "what": "capabilities|preview|runs|run|events|groups|group|definition",
-        "spec": "definition: spec {name, symbol | symbols (1-100, multi-ticker needs a TLScript-Pine script; tickers from watchlists.list), interval (string like '15', '15m', '1h', '1D', or a number of seconds), dataSource? \"provider/source\" from capabilities, adjustment?, lookbackBars? (default 300), frequency? once|once_per_bar, trigger: {type:price, level, direction above|below|either|touch, priceSource? close|wick} | {type:trend, points:[{time,price},{time,price}], direction, priceSource?} | {type:script, language pine|python, source (from indicators.get / pythonIndicators.get), inputs?, pineSettings?, pythonKind? indicator|strategy, target? events (strategy orders / alert() events) | condition, output (condition: plot id or title; a preview result lists plots), direction? above|below|either, level?}}. Returns the definition, its definitionHash, tickers, trading hours and the next steps (preview, then createRun or createGroup); nothing is saved.",
+        "what": "capabilities|preview|runs|run|events|groups|group|definition|preflight",
+        "spec": "preflight|definition: {name, symbol|symbols (multi: Pine only, up to 100), interval ('5m','1h','1D' or seconds), dataSource? 'provider/source', adjustment?, lookbackBars?, frequency? once|once_per_bar, trigger:{type:price,level,direction?,priceSource? close|wick} | {type:trend,points:[{time,price},{time,price}] (epoch seconds),direction?,priceSource?} | {type:script,language pine|python,source,inputs?,pineSettings?,pythonKind?,target? events|condition,output?,direction?,level?} | {type:flow,types,side?,minNotional?,cooldownSeconds?} (flow: explicit tlflow venue, interval 60, no candle settings)}",
         "id": "Preview, run or group id (preview, run, events, group)",
         "limit": "Optional page size: runs/groups 1-20, events 1-100 (1-20 with includeDelivery)",
         "cursor": "Optional cursor from a previous page",
@@ -1115,7 +1115,11 @@
         "brokerAccount": "Optional exact broker account reference.",
         "symbol": "Optional symbol substring.",
         "offset": "Optional nonnegative row offset.",
-        "limit": "Optional 1-100; default 50."
+        "limit": "Optional 1-100; default 50.",
+        "kind": "Optional trade|day|week|month|goals.",
+        "from": "Optional YYYY-MM-DD; notes on or after this journal day.",
+        "to": "Optional YYYY-MM-DD; notes on or before this journal day.",
+        "query": "Optional text matched against title, period, symbol and note fields."
       },
       "effects": [
         "none"
@@ -1145,7 +1149,7 @@
       "description": "Create, replace or recover a trade/day/week/month/compass review at its exact revision. Unsaved UI drafts remain untouched. Saved locally with pending cloud state.",
       "mutates": true,
       "params": {
-        "review": "Required {kind,period,title,fields}; optional trade metadata for trade reviews: symbol,side,currency,source,reference,entryTime,exitTime,entryPrice,exitPrice,quantity,amount,pnl,executionTime,executionPrice. Times are epoch milliseconds; unknown numbers null. Fields plan,execution,lesson,next,tags,mood,discipline,status. Compass kind is goals, period compass.",
+        "review": "Required {kind,period,title,fields}; optional trade metadata for trade reviews: symbol,side,currency,source,reference,entryTime,exitTime,entryPrice,exitPrice,quantity,amount,pnl,executionTime,executionPrice. Times are epoch milliseconds; unknown numbers null. Fields plan,execution,lesson,next,tags,mood,discipline,status; optional writingMode guided|freeform and note (Markdown, up to 60000 characters). Compass kind is goals, period compass.",
         "expectedRevision": "Required current revision, or 0 to create. Read again after conflicts; never guess."
       },
       "effects": [
@@ -1217,6 +1221,36 @@
         "source": "Stable source namespace, e.g. kite.",
         "brokerAccount": "Stable broker account reference; never reuse for another account.",
         "startsFlat": "Required boolean: true only with confirmed complete history from flat."
+      },
+      "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.export",
+      "description": "Copy saved reviews as structured Markdown (ready to paste into any AI) or JSON, filtered like the All reviews library. Returns 64000-character slices; follow nextOffset. Read-only.",
+      "mutates": false,
+      "params": {
+        "format": "Optional markdown (default)|json.",
+        "kind": "Optional trade|day|week|month|goals.",
+        "from": "Optional YYYY-MM-DD; notes on or after this journal day.",
+        "to": "Optional YYYY-MM-DD; notes on or before this journal day.",
+        "query": "Optional text matched against title, period, symbol and note fields.",
+        "offset": "Optional character offset."
+      },
+      "effects": [
+        "none"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.addTrade",
+      "description": "Add one hand-entered closed trade (entry and exit) to the Imported & manual trades ledger, like the UI's Add trade form. Retrying the same id is a no-op. Never places broker orders.",
+      "mutates": true,
+      "params": {
+        "id": "Required stable key for this trade, 1-60 letters, digits, - or _; reuse it on retries.",
+        "trade": "Required {symbol,side long|short,quantity,entryPrice,exitPrice,entryTime,exitTime,charges?,currency?}. Times are epoch milliseconds or ISO strings; charges default 0; currency defaults from the symbol."
       },
       "effects": [
         "write"
@@ -3521,13 +3555,16 @@
     },
     {
       "type": "alerts.create",
-      "description": "Create a horizontal latest-price alert on a symbol, monitored from shared cloud quotes while the signed-in Alerts panel is mounted. Trendline alerts must be drawn on the chart. Requires sign-in, local write permission and an idempotencyKey.",
+      "description": "Save an on-device rule, not a drawing. Keep Charts open and signed in; no phone delivery. Use price OR points. Trendlines, close and wick require matching loaded chart history. Horizontal last uses default quotes unless bindChart is true.",
       "mutates": true,
       "params": {
         "ticker": "Canonical ticker, e.g. NSE:TCS-EQ",
-        "price": "Finite price level to cross",
+        "price": "Horizontal level",
+        "points": "Trend: two {time,price} anchors at chart bar opens (epoch seconds)",
+        "priceSource": "last (default)|close|wick",
+        "bindChart": "true to capture the current chart feed",
         "direction": "Optional above|below|either|touch, default above",
-        "timeframe": "Optional resolution for bar bucketing, e.g. 1, 15, 1D; default 1D",
+        "timeframe": "Chart resolution e.g. 1, 15, 1D; default 1D",
         "frequency": "Optional once|once_per_bar|every_cross, default once",
         "name": "Optional label",
         "message": "Optional trigger note, max 500",

@@ -21,6 +21,22 @@ tests:
         - path: data.capabilities
           exists: true
 
+  - id: server-alerts.preflight
+    name: A Cloud setup check returns a decision without saving or sending (requires preflight)
+    category: contract
+    tags: ["server-alerts"]
+    execute:
+      type: execution.read
+      params: {"what":"preflight","spec":{"name":"AI TEST eligibility","symbol":"NSE:TCS-EQ","interval":"5m","trigger":{"type":"price","level":4000}}}
+    assert:
+      response:
+        - path: status
+          equals: ok
+        - path: data.readyForPreview
+          exists: true
+        - path: data.next
+          exists: true
+
   - id: server-alerts.runs-and-groups
     name: Runs and groups page as arrays
     category: contract

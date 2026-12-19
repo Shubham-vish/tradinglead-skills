@@ -1,6 +1,6 @@
 ---
 name: tl-journal
-description: Manage TradingLead trade, daily, weekly, monthly and trading-compass journals. Read/create/update/delete/recover reviews, imported executions, risk plans, playbooks, image attachments and saved paper/replay snapshots; page trade evidence and run per-currency reports. Saved account records only, never broker orders or source-session edits.
+description: Manage TradingLead trade, daily, weekly, monthly and trading-compass journals. Read/create/update/delete/recover reviews, filter reviews by type/date/text, copy them as Markdown or JSON for AI analysis, add hand-entered trades, import executions, risk plans, playbooks, image attachments and saved paper/replay snapshots; page trade evidence and run per-currency reports. Saved account records only, never broker orders or source-session edits.
 ---
 
 # Trading journal
@@ -63,6 +63,48 @@ than inventing emotions, discipline ratings or lessons as observed facts.
 ```json
 {"type":"journal.annotate","params":{"review":{"kind":"day","period":"2026-12-14","title":"Session review","fields":{"plan":"Wait for a confirmed retest.","status":"draft"}},"expectedRevision":0},"idempotencyKey":"journal-day-create-001"}
 ```
+
+## Find, copy and export reviews
+
+`list` section `reviews` and `export` accept the same filters as the UI's
+**All reviews** library: `kind` (trade/day/week/month/goals), `from` and `to`
+(inclusive YYYY-MM-DD journal days) and `query` (case-insensitive text over
+title, period, symbol and every note field). Filters are rejected on other
+sections. A note's day is its period date, the first day of a month review,
+the trade's exit/execution/entry day, or else its last update.
+
+`export` is read-only and returns the filtered notes as structured Markdown
+(`format` default, the same text the UI's **Copy** button produces) or JSON
+(`format:"json"`; `{exportedAt,count,notes:[{type,period,title,status,updatedAt,trade,fields}]}`).
+Content comes in 64,000-character slices: append `content` and repeat with
+`offset:nextOffset` until it is null. Use it when the trader asks to summarise,
+analyse or share their journal.
+
+```json
+{"type":"journal.export","params":{"kind":"day","from":"2026-12-01","to":"2026-12-31","query":"breakout"}}
+```
+
+Excel (.xlsx) and PDF files are UI downloads from the **Export** menu; the
+bridge cannot save files for the user. Produce those from the JSON if needed.
+
+## Add a trade by hand
+
+`addTrade` records one closed round trip in the **Imported & manual trades**
+ledger, exactly like the UI's **Add trade** form. `trade` needs `symbol`,
+`side` (`long`/`short`), `quantity`, `entryPrice`, `exitPrice`, `entryTime` and
+`exitTime` (epoch milliseconds or ISO strings with an offset); `charges`
+defaults to 0 and `currency` to the symbol's currency (INR for NSE/BSE). Exit
+must follow entry. Pass a stable `id` you can reuse: retrying the same `id`
+returns `alreadyAdded:true` rather than a second trade. The response gives
+`tradeId` (for `trade`, `plan` or a trade review) and `netPnl`. It is ledger
+evidence only, never a broker or paper order.
+
+```json
+{"type":"journal.addTrade","params":{"id":"tcs-2026-12-10","trade":{"symbol":"NSE:TCS-EQ","side":"long","quantity":10,"entryPrice":4100,"exitPrice":4132.5,"entryTime":"2026-12-10T09:20:00+05:30","exitTime":"2026-12-10T10:05:00+05:30","charges":24}},"idempotencyKey":"journal-addtrade-tcs-001"}
+```
+
+Ask for every price, quantity and time; never invent fills. For several
+trades from a broker file prefer `importCsv`.
 
 ## Other record CRUD
 
@@ -129,6 +171,8 @@ to improve reported performance.
 
 Fresh broker reads belong to [tl-portfolio](../tl-portfolio/SKILL.md);
 source practice sessions belong to [tl-paper-trading](../tl-paper-trading/SKILL.md).
-Cloud sync/conflict choices, bulk backup/restore and native capture remain UI
+Cloud sync/conflict choices, bulk backup/restore, native capture, xlsx/PDF
+downloads and the panel's view preferences (Write as note vs guided, open
+tab, **Trades from** source, library filters; synced per account) remain UI
 workflows. These commands do not certify deployed backend support, cloud
 receipts, full broker history or live order execution.

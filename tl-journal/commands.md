@@ -23,6 +23,10 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 | `symbol` | Optional symbol substring. |
 | `offset` | Optional nonnegative row offset. |
 | `limit` | Optional 1-100; default 50. |
+| `kind` | Optional trade\|day\|week\|month\|goals. |
+| `from` | Optional YYYY-MM-DD; notes on or after this journal day. |
+| `to` | Optional YYYY-MM-DD; notes on or before this journal day. |
+| `query` | Optional text matched against title, period, symbol and note fields. |
 
 ## `journal.get`
 
@@ -54,7 +58,7 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 
 | Parameter | Contract |
 | --- | --- |
-| `review` | Required {kind,period,title,fields}; optional trade metadata for trade reviews: symbol,side,currency,source,reference,entryTime,exitTime,entryPrice,exitPrice,quantity,amount,pnl,executionTime,executionPrice. Times are epoch milliseconds; unknown numbers null. Fields plan,execution,lesson,next,tags,mood,discipline,status. Compass kind is goals, period compass. |
+| `review` | Required {kind,period,title,fields}; optional trade metadata for trade reviews: symbol,side,currency,source,reference,entryTime,exitTime,entryPrice,exitPrice,quantity,amount,pnl,executionTime,executionPrice. Times are epoch milliseconds; unknown numbers null. Fields plan,execution,lesson,next,tags,mood,discipline,status; optional writingMode guided\|freeform and note (Markdown, up to 60000 characters). Compass kind is goals, period compass. |
 | `expectedRevision` | Required current revision, or 0 to create. Read again after conflicts; never guess. |
 
 ## `journal.plan`
@@ -131,6 +135,38 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 | `source` | Stable source namespace, e.g. kite. |
 | `brokerAccount` | Stable broker account reference; never reuse for another account. |
 | `startsFlat` | Required boolean: true only with confirmed complete history from flat. |
+
+## `journal.export`
+
+Copy saved reviews as structured Markdown (ready to paste into any AI) or JSON, filtered like the All reviews library. Returns 64000-character slices; follow nextOffset. Read-only.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
+| Parameter | Contract |
+| --- | --- |
+| `format` | Optional markdown (default)\|json. |
+| `kind` | Optional trade\|day\|week\|month\|goals. |
+| `from` | Optional YYYY-MM-DD; notes on or after this journal day. |
+| `to` | Optional YYYY-MM-DD; notes on or before this journal day. |
+| `query` | Optional text matched against title, period, symbol and note fields. |
+| `offset` | Optional character offset. |
+
+## `journal.addTrade`
+
+Add one hand-entered closed trade (entry and exit) to the Imported & manual trades ledger, like the UI's Add trade form. Retrying the same id is a no-op. Never places broker orders.
+
+Retry key: **required**. External local-assistant access is still required.
+Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
+| Parameter | Contract |
+| --- | --- |
+| `id` | Required stable key for this trade, 1-60 letters, digits, - or _; reuse it on retries. |
+| `trade` | Required {symbol,side long\|short,quantity,entryPrice,exitPrice,entryTime,exitTime,charges?,currency?}. Times are epoch milliseconds or ISO strings; charges default 0; currency defaults from the symbol. |
 
 ## `journal.report`
 

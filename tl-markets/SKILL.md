@@ -17,7 +17,7 @@ account; `MARKET_LOADING` means wait and reread.
 | Panel | Open with | Commands |
 | --- | --- | --- |
 | Watch (right sidebar) | `workspace.openSidebar {"panel":"watchlists"}` | `watchlists.getRows/select/setView/removeSymbols/manage` |
-| Symbol details (Watch sidebar Details) | Watch sidebar | `symbol.details` |
+| Symbol details (Watch sidebar Details, or the floating Details window) | Watch sidebar, or `symbol.details {"expanded":true}` with the watchlist closed | `symbol.details` |
 | News (right sidebar, story reader) | `workspace.openSidebar {"panel":"news"}` or bottom `workspace.setPanel {"panel":"news"}` | `news.latest/symbol/story/open` |
 | Liquidity depth (right sidebar) | `workspace.openSidebar {"panel":"liquidity"}` | Visual only; no state command yet |
 | Indices (right sidebar) | `workspace.openSidebar {"panel":"indices"}` | `indices.getState` |
@@ -161,7 +161,9 @@ means nothing was applied.
 industry, about, up to 20 key points, 30 ratios, 10 news titles) with state
 `unsupported|collapsed|loading|error|empty|ready`. It never takes a symbol: use
 `chart.open` or `watchlists.select` first. `expanded:true` opens Details; then
-poll without `expanded` until `ready`. A collapsed panel is not fetched. Data
+poll without `expanded` until `ready`. A collapsed panel is not fetched. A floating "Details" pill
+is always on screen (desktop and phones) unless the floating Details window is open; with the
+watchlist closed, `expanded:true` opens that window for the chart symbol (same as clicking the pill). Data
 is a stored upstream snapshot, not verified live fundamentals.
 
 ```json

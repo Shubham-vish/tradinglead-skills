@@ -7,15 +7,15 @@ Do not infer grant permissions from `mutates`: Desktop discovery can omit struct
 
 ## `execution.read`
 
-Read hosted (server-side) execution, separate from chart alerts: capabilities (readiness, kinds, languages, data sources, limits, groups), a preview, runs, one run, a run's events, groups or one group. what:definition builds, without saving, the exact definition v1 the Cloud alert form would create from a short spec (price level, trend line or Pine/Python script; one ticker or a Pine group up to 100 tickers)
+Cloud alerts: preflight a spec without saving or uploading scripts. Returns readyForPreview, source options, blockers and the definition if ready. A successful preview is still required. definition builds directly. Also read capabilities, previews, runs, events and groups.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
-| `what` | capabilities\|preview\|runs\|run\|events\|groups\|group\|definition |
-| `spec` | definition: spec {name, symbol \| symbols (1-100, multi-ticker needs a TLScript-Pine script; tickers from watchlists.list), interval (string like '15', '15m', '1h', '1D', or a number of seconds), dataSource? "provider/source" from capabilities, adjustment?, lookbackBars? (default 300), frequency? once\|once_per_bar, trigger: {type:price, level, direction above\|below\|either\|touch, priceSource? close\|wick} \| {type:trend, points:[{time,price},{time,price}], direction, priceSource?} \| {type:script, language pine\|python, source (from indicators.get / pythonIndicators.get), inputs?, pineSettings?, pythonKind? indicator\|strategy, target? events (strategy orders / alert() events) \| condition, output (condition: plot id or title; a preview result lists plots), direction? above\|below\|either, level?}}. Returns the definition, its definitionHash, tickers, trading hours and the next steps (preview, then createRun or createGroup); nothing is saved. |
+| `what` | capabilities\|preview\|runs\|run\|events\|groups\|group\|definition\|preflight |
+| `spec` | preflight\|definition: {name, symbol\|symbols (multi: Pine only, up to 100), interval ('5m','1h','1D' or seconds), dataSource? 'provider/source', adjustment?, lookbackBars?, frequency? once\|once_per_bar, trigger:{type:price,level,direction?,priceSource? close\|wick} \| {type:trend,points:[{time,price},{time,price}] (epoch seconds),direction?,priceSource?} \| {type:script,language pine\|python,source,inputs?,pineSettings?,pythonKind?,target? events\|condition,output?,direction?,level?} \| {type:flow,types,side?,minNotional?,cooldownSeconds?} (flow: explicit tlflow venue, interval 60, no candle settings)} |
 | `id` | Preview, run or group id (preview, run, events, group) |
 | `limit` | Optional page size: runs/groups 1-20, events 1-100 (1-20 with includeDelivery) |
 | `cursor` | Optional cursor from a previous page |
@@ -78,7 +78,7 @@ Parameters: `{}`.
 
 ## `alerts.create`
 
-Create a horizontal latest-price alert on a symbol, monitored from shared cloud quotes while the signed-in Alerts panel is mounted. Trendline alerts must be drawn on the chart. Requires sign-in, local write permission and an idempotencyKey.
+Save an on-device rule, not a drawing. Keep Charts open and signed in; no phone delivery. Use price OR points. Trendlines, close and wick require matching loaded chart history. Horizontal last uses default quotes unless bindChart is true.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -86,9 +86,12 @@ Effects: **network, write**. These are possible consequences, not permissions. W
 | Parameter | Contract |
 | --- | --- |
 | `ticker` | Canonical ticker, e.g. NSE:TCS-EQ |
-| `price` | Finite price level to cross |
+| `price` | Horizontal level |
+| `points` | Trend: two {time,price} anchors at chart bar opens (epoch seconds) |
+| `priceSource` | last (default)\|close\|wick |
+| `bindChart` | true to capture the current chart feed |
 | `direction` | Optional above\|below\|either\|touch, default above |
-| `timeframe` | Optional resolution for bar bucketing, e.g. 1, 15, 1D; default 1D |
+| `timeframe` | Chart resolution e.g. 1, 15, 1D; default 1D |
 | `frequency` | Optional once\|once_per_bar\|every_cross, default once |
 | `name` | Optional label |
 | `message` | Optional trigger note, max 500 |

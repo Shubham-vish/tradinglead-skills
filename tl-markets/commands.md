@@ -87,7 +87,7 @@ Effects: **panel, write**. These are possible consequences, not permissions. Wri
 
 | Parameter | Contract |
 | --- | --- |
-| `expanded` | Optional boolean; poll after opening |
+| `expanded` | Optional boolean; poll after opening. With the watchlist closed, true opens the floating Details window |
 
 ## `peers.get`
 

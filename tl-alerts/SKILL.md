@@ -14,14 +14,39 @@ intended tab before use. The **Alerts** right-sidebar panel is
 
 | | Chart alerts (`alerts.*`) | Server alerts (`execution.*`) |
 | --- | --- | --- |
-| Where it runs | In the open app: only while the signed-in Alerts panel is mounted in a tab | On TradingLead servers, app closed or open |
-| Trigger | Horizontal/trendline price level on live quotes | Candle-close price crossing (horizontal/trend line) or an attached Pine/Python script |
+| Where it runs | Keep Charts open and signed in; older builds may require the panel open | On TradingLead servers, app closed or open |
+| Trigger | Horizontal or trendline, last/close/wick depending on feed | Closed candles (level/trend), Pine/Python, or recorded order flow if offered |
 | Notifies | In-app Live card only | Telegram, WhatsApp, browser push (`notifications.*`) |
-| Multi-ticker | No | Groups of 1-100 tickers from one template |
+| Multi-ticker | No | Pine groups only; respect the worker limit, never over 100 |
 | Starts | Immediately on create | Created **inactive**; the user activates it in-app |
 
 If the user wants "alert me on my phone" or "when the app is closed", that is a
 **server alert plus a notification channel**. Chart alerts never leave the app.
+
+## Fast path: check first, write only what was requested
+
+Check the live descriptor, not just the skill revision. If `execution.read.what`
+offers `preflight`, this single read checks the worker and builds the exact
+definition without saving, sending messages or uploading code:
+
+```json
+{"type":"execution.read","params":{"what":"preflight","spec":{"name":"TCS level","symbol":"NSE:TCS-EQ","interval":"5m","trigger":{"type":"price","level":4000,"direction":"above","priceSource":"close"}}}}
+```
+
+- `readyForPreview:false`: report `blocker.code` and `blocker.message`. Each
+  `sources` entry lists `dataSource`, usable `intervals` in seconds, `excluded`
+  tickers, `priceOnly`, `exactCatalog` and requested-interval `maxLookback`.
+  Resolve ambiguity with an explicit `spec.dataSource`. Never silently replace
+  a venue, drop tickers, change timeframe or convert to on-device monitoring.
+- `readyForPreview:true`: use the returned `definition` and `definitionHash`
+  directly at step 7. `workflow` describes consent, preview count, creation and
+  the in-app handoff. Check `notifications.read` independently for phone delivery.
+  A missing exact catalog means membership is unverified, not that all symbols work.
+- On older builds use steps 5-6. A legacy builder can put gold on Yahoo NSE:
+  **reject that combination**. A chart symbol or draft never proves coverage.
+  `yahoo/nse` is NSE equity only. Never assume a new source is live.
+- For a dry run stop before writes. For a historical test stop after preview.
+  A test notification is a separate real send. Never auto-send one.
 
 ## Complete AI-driven setup (server alert to phone)
 
@@ -60,9 +85,14 @@ If the user wants "alert me on my phone" or "when the app is closed", that is a
    scripts only; take them from `watchlists.list` or a Cloud Scanner result);
    `interval` (`"15"`, `"15m"`, `"1h"`, `"1D"`, or a number of seconds);
    optional `dataSource` `"provider/source"`, `adjustment`, `lookbackBars`
-   (default 300), `frequency` (default `once_per_bar`); `trigger`:
+   (default 100 on price-only feeds, otherwise 300), `frequency` (default `once_per_bar`); `trigger`:
    - `{"type":"price","level":4000,"direction":"above|below|either|touch","priceSource":"close|wick"}`
    - `{"type":"trend","points":[{"time":T1,"price":P1},{"time":T2,"price":P2}],"direction":"above"}`
+     Use epoch seconds, not milliseconds.
+   - Only if `flow.event` and the explicit venue are offered: `{"type":"flow","types":["sweep"],"side":"any","cooldownSeconds":300}`.
+     Use `interval:60`, the exact `tlflow/<venue>` source and no candle settings.
+     Optional `minNotional` in USD. Types: whale, sweep, burst, absorption,
+     iceberg, pulled_wall, liquidation. This uses recorded events, not candles.
    - `{"type":"script","language":"pine|python","source":SRC,"inputs":{},"target":"events|condition","output":"Basis","direction":"above","level":N}`.
      Read a saved script's `source`/`inputs` with `indicators.get` (Pine) or
      `pythonIndicators.get`. Pine scripts with `alert()`/`alertcondition()` or
@@ -73,7 +103,9 @@ If the user wants "alert me on my phone" or "when the app is closed", that is a
    `execution.manage {"operation":"preview","definition":{...}}`, then poll
    `execution.read {"what":"preview","id":PREVIEW_ID}` until `succeeded` or
    `failed`. Show the user the preview result (historical signals) before
-   continuing.
+   continuing. Check the hash and expiry before creating. Poll the same preview
+   ID with bounded backoff, not repeated submissions. For a group keep at most
+   three previews in flight, check each symbol's own hash and stop on any failure.
 8. **Create inactive.** Single ticker:
    `{"operation":"createRun","definition":SAME,"previewId":PREVIEW_ID}`.
    Many tickers: preview the template once per ticker (each with its own
@@ -162,25 +194,19 @@ and the app has a Mute menu; respect a mute the user set unless they ask to clea
 
 ### What a chart alert is, and when it is monitored
 
-Rules are saved per account in the cloud. Monitoring is **client-side**: rules
-are evaluated against shared cloud quotes only while the signed-in account's
-Alerts panel is mounted in an open TradingLead tab. Saving a rule does not
-create server monitoring, phone/push delivery, broker-feed identity or
-order execution (use a server alert for that). Quotes carry receipt time, not market timestamps. After
-changing rules externally, a mounted Alerts panel may need reopening to pick up
-the edit. Never promise that an alert will fire.
+Rules are saved per account. Monitoring is **client-side** while Charts is
+open and signed in. Compatible latest-price rules can use shared quotes;
+other rules need their matching chart feed and candle history. Quote receipt
+time is not market time. Reread `alerts.list` after a write. Older builds may
+need the panel reopened. Saved status does not prove fresh prices or delivery.
 
 **Expiry follows the same rule.** A rule past its `expiresAt` is shown as
-*Expired* and is no longer subscribed or evaluated, but only a mounted Alerts
-panel enforces this; the stored rule keeps `status:"active"` (`alerts.list`
+*Expired* and is no longer subscribed or evaluated, but only the client
+enforces this; the stored rule keeps `status:"active"` (`alerts.list`
 reports `expired:true` alongside). Chart alerts send no Telegram, WhatsApp or push
 notifications: the optional `message` appears in the in-app Live trigger card.
 
-> **Deployment caveat (message/expiry).** Support for `message` and
-> `expiresAt` needs an Alerts API schema change that is **not yet deployed**.
-> Until it is, production rejects any create/update that includes either field
-> with `ALERT_INVALID_REQUEST` (400); rules without them are unaffected. If you
-> get that error, retry without these fields only after telling the user.
+> If an older API rejects `message` or `expiresAt`, never silently remove them.
 
 ### Commands
 
@@ -188,7 +214,7 @@ notifications: the optional `message` appears in the in-app Live trigger card.
 | --- | --- | --- |
 | `alerts.list` | no | Saved rules: id, name, ticker, timeframe, status, type, direction, detail, price source, frequency, revision, plus `message`, `expiresAt` and `expired` when set. Not trigger state. |
 | `alerts.activity` | no | One page of persisted cloud trigger events, newest first. |
-| `alerts.create` | yes | New horizontal latest-price rule. |
+| `alerts.create` | yes | Horizontal or chart-bound trendline rule, subject to live fields. |
 | `alerts.update` | yes | Edit fields of an existing rule. |
 | `alerts.setEnabled` | yes | Pause (`false`) or resume (`true`). |
 | `alerts.delete` | yes | Delete the rule (not any chart drawing). |
@@ -221,8 +247,18 @@ and confirmed ticker and level. `ticker` is 1-64 letters/numbers/`:_.-`;
 characters; optional `message` (1-500 characters, single line, no control
 characters) and `expiresAt` (a **future** ISO UTC time
 `YYYY-MM-DDTHH:MM:SS[.ffffff]Z`, e.g. `2026-12-31T09:15:00Z`; monitoring stops
-after it). Created rules use the `last` price source and synthetic `default`
-feed metadata. Trendline alerts must be drawn on the chart by a person.
+after it). Horizontal `last` defaults to shared quotes. When advertised, use
+`bindChart:true` for the selected feed or `priceSource:"close"` or `"wick"`
+for chart candles. For trendlines replace `price` with two `points`:
+
+```json
+{"type":"alerts.create","params":{"ticker":"XAUUSD","timeframe":"5","priceSource":"close","points":[{"time":1700000100,"price":2000},{"time":1700000400,"price":2010}],"direction":"either"},"idempotencyKey":"example-trend-create-001"}
+```
+
+Replace both example anchors with actual loaded bar opens in **epoch seconds**.
+Chart-bound rules require a ready, non-replay chart with matching ticker and
+resolution. Use standard linear candles for trends. No drawing is added. If
+the tab lacks `points`, hand off to the chart UI; never flatten a trendline.
 
 ### Edit
 
@@ -264,7 +300,7 @@ monitoring is running or that the price never crossed.
 
 ## UI-only
 
-Drawing or dragging trendline chart alerts, reading the panel's live in-memory
+Dragging a trendline to edit saved geometry, reading the panel's live in-memory
 activity view, activating server alerts and subscribing browser push are
 interactive only. Chart alerts have no server-side expiry enforcement and no
 out-of-app notifications.
