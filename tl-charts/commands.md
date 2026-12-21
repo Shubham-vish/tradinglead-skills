@@ -63,33 +63,43 @@ Effects: **panel, write**. These are possible consequences, not permissions. Wri
 
 ## `drawings.list`
 
-Page user drawings only: id/tool, up to 10 time/price points, visible/locked; excludes managed visuals.
+Page user drawings on the active chart: id/tool/name/text, points, style, visibleOn, shownOnCurrentInterval, visible/locked, plus chart symbol/interval and layout save state. Excludes managed visuals. catalog:true instead returns every drawable tool with its point count, style keys and visibleOn presets.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
+| `catalog` | Optional true: return the tool catalog instead of drawings. |
+| `group` | Optional catalog group: trend-line\|gann-and-fibonacci\|patterns\|prediction-and-measurement\|geometric-shapes\|annotation. |
+| `tool` | Optional tool filter. |
+| `name` | Optional case-insensitive name contains. |
 | `offset` | Optional 0-10000. |
 | `limit` | Optional 1-50, default 50. |
 
 ## `drawings.create`
 
-Create one allowlisted user drawing with exact tool point count. Epoch seconds/prices; no raw overrides.
+Draw on the active chart: one drawing, or items[] (1-50, all-or-nothing). Points are {time epoch seconds, price}; count per tool from drawings.list {catalog:true}. Optional label text, Object-tree name, style, fib levels, saved template and timeframe visibility.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
-| `tool` | Allowlisted tool; see public guide. |
-| `points` | 1-7 {time:integer epoch seconds,price:finite} |
-| `text` | Optional text for text tool, max 500. |
+| `tool` | Tool id from the catalog. |
+| `points` | {time,price}[] with the tool's point count. |
+| `text` | Optional label/text, max 500. |
+| `name` | Optional Object-tree name, max 80 (tag AI drawings). |
+| `style` | Optional {color,width 1-10,lineStyle solid\|dotted\|dashed,extendLeft,extendRight,fillColor,fillOpacity 0-100,textColor,fontSize 6-72,bold,italic,labelAlign left\|center\|right,labelPosition top\|middle\|bottom,showPrice,borderColor}. Colors #RRGGBB[AA] or rgb[a](). |
+| `levels` | Optional fib levels: numbers or {value,color}, 1-24. |
+| `visibleOn` | Optional preset all\|intraday\|daily-and-above\|current-only\|current-and-above\|current-and-below, or {seconds\|minutes\|hours\|days\|weeks\|months: true\|[from,to]\|false, ticks, ranges}. |
+| `template` | Optional saved drawing template name for this tool (style only; applied before style). |
 | `locked` | Optional boolean. |
+| `items` | Optional batch of 1-50 objects with the fields above; exclusive with them. |
 
 ## `drawings.update`
 
-Hide/lock/remove up to 50 exact user drawing IDs; never studies or managed visuals. Preflights all targets; not transactional.
+Change up to 50 exact user drawing IDs: show/hide, lock, remove, move points (one ID), text, name, style, fib levels, template, timeframe visibility or z-order. Preflights all; rolls back on failure. saveTemplate stores one drawing's style as a named template.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -99,7 +109,16 @@ Effects: **write**. These are possible consequences, not permissions. Writes run
 | `ids` | 1-50 unique IDs from list. |
 | `visible` | Optional boolean. |
 | `locked` | Optional boolean. |
-| `remove` | Optional true; exclusive with visible/locked. |
+| `remove` | Optional true; exclusive with other changes. |
+| `points` | Optional new points; one ID, same count. |
+| `text` | Optional text. |
+| `name` | Optional name. |
+| `style` | Optional, as drawings.create. |
+| `levels` | Optional, as drawings.create. |
+| `visibleOn` | Optional, as drawings.create. |
+| `template` | Optional saved template name. |
+| `zOrder` | Optional front\|back. |
+| `saveTemplate` | Optional {name 1-80, replace?:true}: one ID; saves its style (no text/points) as an account template for its tool, after other changes. |
 
 ## `drawings.setMode`
 
@@ -110,7 +129,7 @@ Effects: **write**. These are possible consequences, not permissions. Writes run
 
 | Parameter | Contract |
 | --- | --- |
-| `tool` | Optional allowlisted drawing/cursor/brush/measure/zoom tool. |
+| `tool` | Optional drawing/cursor/brush/measure/zoom tool. |
 | `magnet` | Optional boolean. |
 | `lockAll` | Optional boolean. |
 | `hideAll` | Optional boolean. |
@@ -416,13 +435,14 @@ Parameters: `{}`.
 
 ## `drawingTemplates.list`
 
-List bounded saved template names for that exact selected drawing type; no template contents.
+List saved drawing template names for a tool (no selection needed), or for the selected drawing via entityId+type. No template contents.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
 | Parameter | Contract |
 | --- | --- |
+| `tool` | Tool id from drawings.list {catalog:true}; exclusive with entityId/type. |
 | `entityId` | Selected drawing ID from state. |
 | `type` | Selected drawing type from state. |
 | `offset` | Optional nonnegative offset. |

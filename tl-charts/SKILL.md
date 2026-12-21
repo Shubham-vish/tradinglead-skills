@@ -10,7 +10,7 @@ Start with [tl-desktop](../tl-desktop/SKILL.md). Exact fields:
 
 - [workflows.md](workflows.md): context, permissions, snapshots, studies,
   drawing templates, native replay and manual-only boundaries.
-- [drawings.md](drawings.md): `drawings.*` list/create/update/toolbar modes.
+- [drawings.md](drawings.md): drawing analysis recipe, tool catalog, style, timeframe visibility, templates and toolbar modes.
 - [layouts-grid.md](layouts-grid.md): split layouts, active-pane targeting,
   saved chart layouts and the Chart Grid (`layout.*`, `grid.*`).
 
@@ -221,8 +221,10 @@ not prove data freshness. Do not repeat it in loops; the payload is large.
    `studies.remove` need the exact `entityId`, `name` and current
    `expectedVisible`. They do not target managed Pine/Python/backtest studies,
    drawings or Compare series.
-3. `drawingTemplates.state/list/apply` restyle one user-selected editable
-   drawing. Template save/rename/delete remain UI-only.
+3. Drawing templates: `drawingTemplates.list {"tool":...}` lists any tool's
+   templates; use them with `drawings.create/update` `template` and save one
+   with `drawings.update` `saveTemplate`. `drawingTemplates.state/list/apply`
+   restyle a user-selected drawing. Rename/delete stay UI-only.
 4. `studyTemplates.manage` handles **native indicator templates** (the top-bar
    templates menu), not drawing styles or chart layouts. It is
    `permission:"indicators"` and `mutates:true` for every action, so even
@@ -252,11 +254,12 @@ Python indicators belong to [tl-tlscript](../tl-tlscript/SKILL.md) and
 
 ## Drawings, layouts and Chart Grid (summary)
 
-- `drawings.list/create/update/setMode`: page, create allowlisted fixed-point
-  drawings, hide/lock/remove exact user drawings, choose a toolbar tool or
-  magnet/lock-all/hide-all, reorder favorite drawing tools, and the confirmed
-  `removeAll`. Managed visuals and studies are never touched. See
-  [drawings.md](drawings.md).
+- `drawings.list/create/update/setMode`: tool catalog (`catalog:true`), draw
+  any of 80 tools singly or in all-or-nothing batches with labels, names,
+  style, fib levels, templates and per-timeframe visibility; list, move,
+  restyle, reorder, hide/lock/remove exact user drawings; toolbar modes,
+  favorites order and the confirmed `removeAll`. Managed visuals and studies
+  are never touched. See [drawings.md](drawings.md).
 - `layout.getState/set/saved`: split layout, active pane, maximize, split
   sizes, fullscreen, symbol/interval pane linking and saved chart layouts for
   the active pane.
@@ -277,6 +280,6 @@ Python indicators belong to [tl-tlscript](../tl-tlscript/SKILL.md) and
   `chart.action {"action":"settings"}`; there is no raw property override.
 - UI-only, no public API: OHLC legend collapse, adding/removing favorite
   drawing tools (order is scriptable), crosshair sync between split panes,
-  saved-layout rename/delete and drawing styles beyond templates.
+  saved-layout rename/delete and drawing-template rename/delete.
 - A report about a saved backtest must use that run's frozen evidence, not
   whatever candles happen to be on the current chart.
