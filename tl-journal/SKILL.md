@@ -1,6 +1,6 @@
 ---
 name: tl-journal
-description: Manage TradingLead trade, daily, weekly, monthly and trading-compass journals. Read/create/update/delete/recover reviews, filter reviews by type/date/text, copy them as Markdown or JSON for AI analysis, add hand-entered trades, import executions, risk plans, playbooks, image attachments and saved paper/replay snapshots; page trade evidence and run per-currency reports. Saved account records only, never broker orders or source-session edits.
+description: Manage TradingLead trade, daily, weekly, monthly and trading-compass journals. Read/create/update/delete/recover reviews, filter reviews by type/date/text, copy them as Markdown or JSON for AI analysis, add hand-entered trades, import executions, risk plans, playbooks, image attachments and saved paper/replay snapshots; page trade evidence, run per-currency reports and read journal insights (feelings, setups, mistakes, plan, hold time, revenge trades) with an AI coaching prompt. Saved account records only, never broker orders or source-session edits.
 ---
 
 # Trading journal
@@ -37,7 +37,9 @@ account-owned editor; outside charts they open a journal dialog.
 Trade reviews accept optional `trade` metadata: `symbol`, `side` (`long` or
 `short`), `currency` (three uppercase letters), `source`, `reference`,
 `entryTime`, `exitTime`, `entryPrice`, `exitPrice`, `quantity`, `amount`, `pnl`,
-`executionTime` and `executionPrice`. Times are epoch milliseconds. Unknown
+`executionTime`, `executionPrice`, `stopPrice`, `targetPrice`, `fees`, `mfe`/`mae`
+(non-negative price distances) and `exitReason` (`stop`, `target`, `manual`,
+`trailing`, `square-off`, `time`). Times are epoch milliseconds. Unknown
 numbers are null; negative P&L is allowed. These editable annotations never
 change executions or performance calculations. An isolated broker fill does
 not establish entry/exit or position direction.
@@ -55,8 +57,11 @@ Asia/Kolkata journal dates. Use the returned review ID for read/delete; do not
 confuse a trade ID with its review ID.
 
 `fields` supports `plan`, `execution`, `lesson`, `next`, `tags`, `mood`,
-`discipline` and `status` (`draft` or `reviewed`). Status is required;
-reviewed entries need reflection text. Text fields allow 12,000 characters;
+`discipline` and `status` (`draft` or `reviewed`). Trade reviews also take the
+quick-review fields `setup`, `emotion` and `mistakes` (comma lists, e.g.
+`"Calm, FOMO"`), `followedPlan` (`yes`/`no`) and `rating` (`1`-`5` execution
+stars); use `""` when unknown. Status is required; reviewed entries need
+reflection text or a quick-review field. Text fields allow 12,000 characters;
 tags allow 300, title 300. Ask for the trader's subjective assessment rather
 than inventing emotions, discipline ratings or lessons as observed facts.
 
@@ -89,7 +94,7 @@ bridge cannot save files for the user. Produce those from the JSON if needed.
 
 ## Add a trade by hand
 
-`addTrade` records one closed round trip in the **Imported & manual trades**
+`addTrade` records one closed round trip in the **Broker, imported & manual trades**
 ledger, exactly like the UI's **Add trade** form. `trade` needs `symbol`,
 `side` (`long`/`short`), `quantity`, `entryPrice`, `exitPrice`, `entryTime` and
 `exitTime` (epoch milliseconds or ISO strings with an offset); `charges`
@@ -105,6 +110,18 @@ evidence only, never a broker or paper order.
 
 Ask for every price, quantity and time; never invent fills. For several
 trades from a broker file prefer `importCsv`.
+
+## Broker trades
+
+While the Desktop app is open with a connected broker (Zerodha Kite, Fyers or
+an extra Fyers account), the journal saves that day's broker fills into
+**Broker, imported & manual trades** every few minutes, labelled with the
+broker and client ID (for example `Zerodha Kite · AB1234`). They stay in the
+journal after the broker disconnects. Broker books carry no charges, so those
+trades show gross P&L marked "before charges" and are left out of `report`
+statistics until charges are known. Users can turn this off with the "Save my
+broker trades to the journal" checkbox. Read them like any import (`list`
+section `imports` / `trades`); do not re-import the same fills by CSV.
 
 ## Other record CRUD
 
@@ -169,10 +186,23 @@ to improve reported performance.
   evidence, open trades and missing costs/multipliers. Costs overrides are
   estimates. Currencies remain separate; the curve is realised P&L, not equity.
 
+- `insights` reads saved closed trades (imports, manual trades) in one
+  currency (default: the one with most trades), optionally limited by UTC exit
+  day `from`/`to`, merges each trade's review quick fields and returns `stats`,
+  `reviewedTrades` and up to eight `insights` `{id,tone,title,detail}`. Fewer
+  than five trades returns no insights. `coachPrompt:true` adds a ready-made
+  prompt for an AI coach. Patterns are correlations from the trader's own
+  tags, not advice.
+
+```json
+{"type":"journal.insights","params":{"from":"2026-12-01","coachPrompt":true}}
+```
+
 Fresh broker reads belong to [tl-portfolio](../tl-portfolio/SKILL.md);
 source practice sessions belong to [tl-paper-trading](../tl-paper-trading/SKILL.md).
 Cloud sync/conflict choices, bulk backup/restore, native capture, xlsx/PDF
 downloads and the panel's view preferences (Write as note vs guided, open
-tab, **Trades from** source, library filters; synced per account) remain UI
+tab, **Trades from** source, library filters, "Ask to journal when a paper
+trade closes", "Show journaled trades on chart"; synced per account) remain UI
 workflows. These commands do not certify deployed backend support, cloud
 receipts, full broker history or live order execution.

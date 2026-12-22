@@ -4,7 +4,7 @@ Generated from a bounded command-catalog snapshot; check the addressed app's liv
 Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
 Read each skill's workflow and rediscover live capabilities before execution.
 
-246 canonical commands; 60 compatibility aliases; 70 native Desktop controls.
+247 canonical commands; 60 compatibility aliases; 70 native Desktop controls.
 
 | Registered command | Skill | Retry key | Effects |
 | --- | --- | --- | --- |
@@ -96,6 +96,7 @@ Read each skill's workflow and rediscover live capabilities before execution.
 | `journal.importCsv` | [tl-journal](tl-journal/SKILL.md) | Required | write |
 | `journal.export` | [tl-journal](tl-journal/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `journal.addTrade` | [tl-journal](tl-journal/SKILL.md) | Required | write |
+| `journal.insights` | [tl-journal](tl-journal/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `journal.report` | [tl-journal](tl-journal/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `news.latest` | [tl-markets](tl-markets/SKILL.md) | Not required (parameterized writes still require it) | network |
 | `news.symbol` | [tl-markets](tl-markets/SKILL.md) | Not required (parameterized writes still require it) | network |

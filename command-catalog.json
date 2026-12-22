@@ -256,6 +256,7 @@
         "visibleOn": "Optional preset all|intraday|daily-and-above|current-only|current-and-above|current-and-below, or {seconds|minutes|hours|days|weeks|months: true|[from,to]|false, ticks, ranges}.",
         "template": "Optional saved drawing template name for this tool (style only; applied before style).",
         "locked": "Optional boolean.",
+        "position": "Optional long_position/short_position {stop, target} prices; entry is the first point.",
         "items": "Optional batch of 1-50 objects with the fields above; exclusive with them."
       },
       "effects": [
@@ -279,6 +280,7 @@
         "visibleOn": "Optional, as drawings.create.",
         "template": "Optional saved template name.",
         "zOrder": "Optional front|back.",
+        "position": "Optional, as drawings.create (positions only).",
         "saveTemplate": "Optional {name 1-80, replace?:true}: one ID; saves its style (no text/points) as an account template for its tool, after other changes."
       },
       "effects": [
@@ -1168,7 +1170,7 @@
       "description": "Create, replace or recover a trade/day/week/month/compass review at its exact revision. Unsaved UI drafts remain untouched. Saved locally with pending cloud state.",
       "mutates": true,
       "params": {
-        "review": "Required {kind,period,title,fields}; optional trade metadata for trade reviews: symbol,side,currency,source,reference,entryTime,exitTime,entryPrice,exitPrice,quantity,amount,pnl,executionTime,executionPrice. Times are epoch milliseconds; unknown numbers null. Fields plan,execution,lesson,next,tags,mood,discipline,status; optional writingMode guided|freeform and note (Markdown, up to 60000 characters). Compass kind is goals, period compass.",
+        "review": "Required {kind,period,title,fields}; optional trade metadata for trade reviews: symbol,side,currency,source,reference,entryTime,exitTime,entryPrice,exitPrice,quantity,amount,pnl,executionTime,executionPrice,stopPrice,targetPrice,fees,mfe,mae (price distances),exitReason stop|target|manual|trailing|square-off|time. Times are epoch milliseconds; unknown numbers null. Fields plan,execution,lesson,next,tags,mood,discipline,status; trade quick review setup, emotion and mistakes (comma lists), followedPlan yes|no, rating 1-5 (empty when unknown); reviewed status needs text or a quick field; optional writingMode guided|freeform and note (Markdown, up to 60000 characters). Compass kind is goals, period compass.",
         "expectedRevision": "Required current revision, or 0 to create. Read again after conflicts; never guess."
       },
       "effects": [
@@ -1273,6 +1275,21 @@
       },
       "effects": [
         "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "journal.insights",
+      "description": "Patterns (feelings, setups, mistakes, plan, hold time, revenge trades, stars) and stats from saved closed trades with their reviews. Needs 5+ trades; one currency; read-only.",
+      "mutates": false,
+      "params": {
+        "currency": "Optional ISO currency; default the one with most trades.",
+        "from": "Optional first UTC exit day YYYY-MM-DD.",
+        "to": "Optional last UTC exit day YYYY-MM-DD.",
+        "coachPrompt": "Optional boolean; add an AI coaching prompt."
+      },
+      "effects": [
+        "none"
       ],
       "requiresCompactCatalog": true
     },

@@ -58,7 +58,7 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 
 | Parameter | Contract |
 | --- | --- |
-| `review` | Required {kind,period,title,fields}; optional trade metadata for trade reviews: symbol,side,currency,source,reference,entryTime,exitTime,entryPrice,exitPrice,quantity,amount,pnl,executionTime,executionPrice. Times are epoch milliseconds; unknown numbers null. Fields plan,execution,lesson,next,tags,mood,discipline,status; optional writingMode guided\|freeform and note (Markdown, up to 60000 characters). Compass kind is goals, period compass. |
+| `review` | Required {kind,period,title,fields}; optional trade metadata for trade reviews: symbol,side,currency,source,reference,entryTime,exitTime,entryPrice,exitPrice,quantity,amount,pnl,executionTime,executionPrice,stopPrice,targetPrice,fees,mfe,mae (price distances),exitReason stop\|target\|manual\|trailing\|square-off\|time. Times are epoch milliseconds; unknown numbers null. Fields plan,execution,lesson,next,tags,mood,discipline,status; trade quick review setup, emotion and mistakes (comma lists), followedPlan yes\|no, rating 1-5 (empty when unknown); reviewed status needs text or a quick field; optional writingMode guided\|freeform and note (Markdown, up to 60000 characters). Compass kind is goals, period compass. |
 | `expectedRevision` | Required current revision, or 0 to create. Read again after conflicts; never guess. |
 
 ## `journal.plan`
@@ -167,6 +167,22 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 | --- | --- |
 | `id` | Required stable key for this trade, 1-60 letters, digits, - or _; reuse it on retries. |
 | `trade` | Required {symbol,side long\|short,quantity,entryPrice,exitPrice,entryTime,exitTime,charges?,currency?}. Times are epoch milliseconds or ISO strings; charges default 0; currency defaults from the symbol. |
+
+## `journal.insights`
+
+Patterns (feelings, setups, mistakes, plan, hold time, revenge trades, stars) and stats from saved closed trades with their reviews. Needs 5+ trades; one currency; read-only.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
+| Parameter | Contract |
+| --- | --- |
+| `currency` | Optional ISO currency; default the one with most trades. |
+| `from` | Optional first UTC exit day YYYY-MM-DD. |
+| `to` | Optional last UTC exit day YYYY-MM-DD. |
+| `coachPrompt` | Optional boolean; add an AI coaching prompt. |
 
 ## `journal.report`
 

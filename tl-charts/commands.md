@@ -95,6 +95,7 @@ Effects: **write**. These are possible consequences, not permissions. Writes run
 | `visibleOn` | Optional preset all\|intraday\|daily-and-above\|current-only\|current-and-above\|current-and-below, or {seconds\|minutes\|hours\|days\|weeks\|months: true\|[from,to]\|false, ticks, ranges}. |
 | `template` | Optional saved drawing template name for this tool (style only; applied before style). |
 | `locked` | Optional boolean. |
+| `position` | Optional long_position/short_position {stop, target} prices; entry is the first point. |
 | `items` | Optional batch of 1-50 objects with the fields above; exclusive with them. |
 
 ## `drawings.update`
@@ -118,6 +119,7 @@ Effects: **write**. These are possible consequences, not permissions. Writes run
 | `visibleOn` | Optional, as drawings.create. |
 | `template` | Optional saved template name. |
 | `zOrder` | Optional front\|back. |
+| `position` | Optional, as drawings.create (positions only). |
 | `saveTemplate` | Optional {name 1-80, replace?:true}: one ID; saves its style (no text/points) as an account template for its tool, after other changes. |
 
 ## `drawings.setMode`

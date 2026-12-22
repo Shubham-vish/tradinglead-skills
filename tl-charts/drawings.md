@@ -17,7 +17,7 @@ studies; use `studies.*` for native studies.
 
 ## Recipe: open a chart and draw an analysis
 
-1. `chart.open {"symbol":"NSE:TCS-EQ","interval":"1D"}` (or `layout.set` to
+1. `chart.open {"symbol":"NSE:TCS-EQ","feed":"default","interval":"1D"}` (or `layout.set` to
    pick a split pane), then `chart.getState` until the chart is ready. Draw on
    the interval the analysis is for; points snap to that interval's candles.
 2. Read candles with `marketData.getBars` (see tl-markets) and compute levels,
@@ -40,10 +40,11 @@ studies; use `studies.*` for native studies.
   "name":"ai:trend","style":{"color":"#3b82f6","width":3,"extendRight":true}},
  {"tool":"fib_retracement","points":[{"time":1725148800,"price":3650},{"time":1731628800,"price":4300}],"name":"ai:fib",
   "levels":[0,0.382,{"value":0.5,"color":"#f59e0b"},0.618,1],"visibleOn":"daily-and-above"},
+ {"tool":"long_position","points":[{"time":1731628800,"price":3900}],"position":{"stop":3820,"target":4150},"name":"ai:trade plan"},
  {"tool":"rectangle","points":[{"time":1730419200,"price":3860},{"time":1733097600,"price":3920}],"text":"Demand zone",
   "name":"ai:zone","style":{"color":"#22c55e","fillColor":"#22c55e","fillOpacity":15}},
  {"tool":"callout","points":[{"time":1731628800,"price":4150},{"time":1732492800,"price":4260}],"text":"Retest of resistance",
-  "name":"ai:note","style":{"textColor":"#ffffff","fillColor":"#7c3aed","fillOpacity":100}}
+  "name":"ai:note","style":{"color":"#7c3aed","textColor":"#ffffff"}}
 ]},"idempotencyKey":"draw-analysis-001"}
 ```
 
@@ -74,7 +75,9 @@ Read the catalog for the exact count rather than guessing.
 ## Create fields
 
 Each point is `{time, price}`: `time` is integer epoch **seconds**, `price`
-finite. Choose times inside loaded history. Optional fields (single drawing or
+finite. Choose times inside loaded history; they snap to the chart's bars, so on
+intraday charts use in-session bar times (a daily 00:00 UTC time lands on the
+previous session's last bar). Optional fields (single drawing or
 each `items` entry):
 
 | Field | Meaning |
@@ -82,14 +85,22 @@ each `items` entry):
 | `text` | Label (max 500) for `text:true` tools; turns the label on. |
 | `name` | Object-tree name (max 80). Use an `ai:` prefix. |
 | `style` | `color`, `width` 1-10, `lineStyle` solid/dotted/dashed, `extendLeft`, `extendRight`, `fillColor`, `fillOpacity` 0-100, `textColor`, `fontSize` 6-72, `bold`, `italic`, `labelAlign` left/center/right, `labelPosition` top/middle/bottom, `showPrice`, `borderColor`. Colours are `#RRGGBB[AA]` or `rgb[a]()`. |
-| `levels` | Fib tools: 1-24 numbers or `{value,color}`; other levels are hidden. |
+| `levels` | Fib tools and pitchforks: numbers or `{value,color}`, filling the tool's own levels in order (pitchforks start at level 0); unused levels are hidden, and more than the tool has fails `STYLE_UNSUPPORTED`. |
+| `position` | `long_position`/`short_position` only: `{stop, target}` prices (one or both). The entry is the first point; a long needs stop < entry < target, a short the reverse. |
 | `visibleOn` | Which timeframes show the drawing (below). |
 | `template` | A saved drawing template for this tool (style only), applied before `style`. |
 | `locked` | Boolean. |
 
 `STYLE_UNSUPPORTED` means that tool has no such property (for example
 `fillColor` on a line); the message lists the tool's style keys and nothing is
-left on the chart. `color` sets every line colour the tool has. Single creates
+left on the chart. `color` sets every line colour the tool has, and the label
+colour too unless `textColor` is given. That includes nested lines: fib
+trend line and every level, pitchfork median and levels, regression channel
+lines, anchored VWAP and the flag; `width`/`lineStyle` reach them too. On
+`arrow_marker`, `color` is the marker fill. `gannbox_fixed`, `gannbox_square`
+and `fixed_range_volume_profile` have no style keys. On `callout` and `comment`, `color`
+fills the bubble and its border; `textColor` is the text. `labelPosition` is
+where the label sits: `top` above the line or box, `bottom` below it. Single creates
 return the drawing projection; batches return `{items, created}`. Both include
 `symbol`, `interval` and `layout`.
 
@@ -108,14 +119,14 @@ current interval:
 | `current-and-below` | ticks up to the current interval |
 
 The object form lists units; units you leave out are hidden:
-`{"minutes":[5,60],"hours":true}`. Ranges: seconds/minutes 1-59, hours 1-24,
+`{"minutes":[5,30],"hours":true}` (a range is `[from,to]`; one interval is `[15,15]`). Ranges: seconds/minutes 1-59, hours 1-24,
 days 1-366, weeks 1-52, months 1-12, plus `ticks` and `ranges` booleans.
 Intervals that are not a single unit, such as 90 minutes, fail
 `INTERVAL_UNSUPPORTED` for the `current-*` presets.
 
 To check, read `drawings.list`: each item has `visibleOn` (`"all"` or the
 object) and `shownOnCurrentInterval`. To draw for one timeframe, switch with
-`chart.open {"interval":"60"}`, compute from that interval's bars, then create
+`chart.open {"symbol":SAME,"feed":SAME,"interval":"60"}` (all three are required), compute from that interval's bars, then create
 with `visibleOn:"current-only"` (or `current-and-below` for intraday detail
 that would clutter higher timeframes).
 
@@ -128,6 +139,9 @@ that would clutter higher timeframes).
 Filters `tool` (exact) and `name` (case-insensitive contains); `offset`
 0-10000, `limit` 1-50. Items are `{id, tool, name?, text?, points,
 pointsTruncated, visible, locked, style, visibleOn, shownOnCurrentInterval}`
+(positions add `position: {entry, stop, target}` as prices). `style` reads back colour, width, line style, extends, fill, text
+colour, font size, bold/italic, `labelAlign`, `labelPosition` and `showPrice`
+in the same words you set them with
 with at most 10 points, plus `total`, `truncated`, `symbol`, `interval` and
 `layout`. Page until `truncated` is false before claiming a full inventory.
 
@@ -139,7 +153,7 @@ with at most 10 points, plus `total`, `truncated`, `symbol`, `interval` and
 
 `ids` is 1-50 unique IDs from `drawings.list`. Any mix of `visible`,
 `locked`, `text`, `name`, `style`, `levels`, `visibleOn`, `template`,
-`zOrder` (front/back) and `points` (one ID, same point count). All targets are
+`position`, `zOrder` (front/back) and `points` (one ID, same point count). All targets are
 preflighted, and the batch rolls back if a later write fails.
 `CHART_UPDATE_UNCONFIRMED` names the property the chart did not accept.
 `remove:true` must be alone. Remove only drawings the user asked to remove.
