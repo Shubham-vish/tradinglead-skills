@@ -25,6 +25,7 @@ Desktop (`DESKTOP_REQUIRED` in a browser). The visible panel is
 | Sign in / reconnect | `brokers.signIn` | Opens the broker's own login window; the user completes it. |
 | Rename or remove an extra Fyers account | `brokers.manageAccount` | Remove asks the user in the app. |
 | "On chart" switch and overlay layers | `brokers.chartOverlay` | Omit params to read state. |
+| Risk guard limits (Positions > 🛡 Risk guard) | `brokers.riskGuard` | Source addition; rediscover installed availability. Omit limits to read. |
 | Trade the Paper (live market) account | `brokers.trade` with `account:"paper"` | Simulated; executes at once with no dialog. See below. |
 | Paper sessions: on/off, start, end, pause, resume, rename, delete | `brokers.paperState`, `brokers.paperSession` | Delete asks the user in the app. |
 
@@ -99,6 +100,24 @@ Never click the confirmation button with native UI input on the user's behalf;
 the dialog is the user's consent. Only one dialog is open at a time; a new
 request dismisses the previous one.
 
+## Risk guard (source addition; rediscover installed availability)
+
+Per-account limits the user sets in Portfolio > Positions, synced with their
+account settings: `dailyLoss` (positions P&L for today), `maxPositions` (open
+symbols), `maxQuantity` (per order) and `riskAmount` (the ticket's "Size to
+risk" button once an SL is set). The chart ticket and one-click Buy/Sell refuse
+new entries that break a limit and re-check fresh positions before sending.
+Orders that only reduce an open position always pass.
+
+```json
+{"type":"brokers.riskGuard","idempotencyKey":"risk-guard-kite-1","params":{"account":"kite","dailyLoss":5000,"maxPositions":3,"maxQuantity":null}}
+```
+
+Tightening applies at once. Raising or clearing a limit opens an in-app
+confirmation and returns `status:"dismissed"` with the old limits if the user
+keeps them. Ordinary write retry rules apply. A blocked `brokers.trade` paper or
+quick order returns `RISK_GUARD` with the reason.
+
 ## Paper (live market) account
 
 `paper` is a simulated account that fills against the live chart price. It
@@ -139,4 +158,5 @@ and never end, pause or delete the user's session unless asked.
 | `TRADING_UNAVAILABLE` | This Desktop build has no Kite/Fyers order actions; update the app. |
 | `PAPER_DISABLED` | The Paper account is off; ask the user, then `brokers.paperSession` enable. |
 | `INVALID_INPUT` "Unsupported order action." | The running Desktop predates `position_order`/`place_order`; restart or update it. |
+| `RISK_GUARD` | An entry would break the account's Risk guard; tell the user the reason, do not work around it. |
 | `APPROVAL_REQUIRED` | The tab is not signed in (or the profile is incomplete); ask the user to sign in, then retry. |

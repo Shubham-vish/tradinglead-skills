@@ -5,6 +5,63 @@ Use explicit tab targeting and inspect the final JSON status. Do not guess IDs o
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
 
+## `chat.quickPrompt`
+
+Open chart chat and request a snapshot prompt; chat access required. Check chat for submission.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **panel, network, quota**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
+| Parameter | Contract |
+| --- | --- |
+| `kind` | brief\|levels\|orderFlow\|risks\|journal\|plan\|break |
+| `level` | Required number for break only. |
+
+## `workspace.discovery`
+
+First-run tour and release notes.
+
+Retry key: **required**. External local-assistant access is still required.
+Effects: **ui, write, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
+| Parameter | Contract |
+| --- | --- |
+| `action` | tour.start\|whatsNew.list\|whatsNew.show\|whatsNew.markSeen |
+| `name` | first-run |
+| `open` | boolean |
+| `id` | latest release id |
+
+## `account.sessions`
+
+List TradingLead sessions only.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
+| Parameter | Contract |
+| --- | --- |
+| `cursor` | Optional page cursor. |
+
+## `account.revokeSessions`
+
+Revoke TradingLead sessions; needs in-app reauthentication. Existing API tokens may last 24h.
+
+Retry key: **required**. External local-assistant access is still required.
+Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
+| Parameter | Contract |
+| --- | --- |
+| `sessionId` | One other session, or omit for all others. |
+| `confirm` | Required true. |
+
 ## `replay.setOverlayLayout`
 
 Dock/hide replay overlays in this tab session only. Does not change replay, orders or chart history.

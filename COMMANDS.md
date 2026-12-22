@@ -4,10 +4,16 @@ Generated from a bounded command-catalog snapshot; check the addressed app's liv
 Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
 Read each skill's workflow and rediscover live capabilities before execution.
 
-247 canonical commands; 60 compatibility aliases; 70 native Desktop controls.
+254 canonical commands; 60 compatibility aliases; 70 native Desktop controls.
 
 | Registered command | Skill | Retry key | Effects |
 | --- | --- | --- | --- |
+| `chat.quickPrompt` | [tl-desktop](tl-desktop/SKILL.md) | Not required (parameterized writes still require it) | panel, network, quota |
+| `workspace.discovery` | [tl-desktop](tl-desktop/SKILL.md) | Required | ui, write, network |
+| `chart.share` | [tl-charts](tl-charts/SKILL.md) | Required | network, write |
+| `technicals.get` | [tl-markets](tl-markets/SKILL.md) | Not required (parameterized writes still require it) | quota, network |
+| `account.sessions` | [tl-desktop](tl-desktop/SKILL.md) | Not required (parameterized writes still require it) | network |
+| `account.revokeSessions` | [tl-desktop](tl-desktop/SKILL.md) | Required | network, write |
 | `watchlists.getRows` | [tl-markets](tl-markets/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `watchlists.select` | [tl-markets](tl-markets/SKILL.md) | Required | navigate, quota, network, write |
 | `watchlists.setView` | [tl-markets](tl-markets/SKILL.md) | Required | panel, write |
@@ -86,6 +92,7 @@ Read each skill's workflow and rediscover live capabilities before execution.
 | `brokers.signIn` | [tl-portfolio](tl-portfolio/SKILL.md) | Not required (parameterized writes still require it) | ui, network |
 | `brokers.manageAccount` | [tl-portfolio](tl-portfolio/SKILL.md) | Required | ui, network, write |
 | `brokers.chartOverlay` | [tl-portfolio](tl-portfolio/SKILL.md) | Not required (parameterized writes still require it) | write |
+| `brokers.riskGuard` | [tl-portfolio](tl-portfolio/SKILL.md) | Required | ui, write |
 | `journal.list` | [tl-journal](tl-journal/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `journal.get` | [tl-journal](tl-journal/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `journal.annotate` | [tl-journal](tl-journal/SKILL.md) | Required | write |

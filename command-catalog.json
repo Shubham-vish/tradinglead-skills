@@ -3,6 +3,93 @@
   "source": "isolated-source",
   "commands": [
     {
+      "type": "chat.quickPrompt",
+      "description": "Open chart chat and request a snapshot prompt; chat access required. Check chat for submission.",
+      "mutates": false,
+      "params": {
+        "kind": "brief|levels|orderFlow|risks|journal|plan|break",
+        "level": "Required number for break only."
+      },
+      "effects": [
+        "panel",
+        "network",
+        "quota"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "workspace.discovery",
+      "description": "First-run tour and release notes.",
+      "mutates": true,
+      "params": {
+        "action": "tour.start|whatsNew.list|whatsNew.show|whatsNew.markSeen",
+        "name": "first-run",
+        "open": "boolean",
+        "id": "latest release id"
+      },
+      "effects": [
+        "ui",
+        "write",
+        "network"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "chart.share",
+      "description": "Create a 7-day read-only link, revoke it, or copy to a new saved layout.",
+      "mutates": true,
+      "params": {
+        "action": "create|revoke|copy",
+        "id": "Share id for revoke/copy."
+      },
+      "effects": [
+        "network",
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "technicals.get",
+      "description": "Ratings and ATR.",
+      "mutates": false,
+      "params": {
+        "symbol": "Ticker",
+        "interval": "1|5|15|30|60|120|240|1D|1W",
+        "feed": "Optional; default"
+      },
+      "effects": [
+        "quota",
+        "network"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "account.sessions",
+      "description": "List TradingLead sessions only.",
+      "mutates": false,
+      "params": {
+        "cursor": "Optional page cursor."
+      },
+      "effects": [
+        "network"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "account.revokeSessions",
+      "description": "Revoke TradingLead sessions; needs in-app reauthentication. Existing API tokens may last 24h.",
+      "mutates": true,
+      "params": {
+        "sessionId": "One other session, or omit for all others.",
+        "confirm": "Required true."
+      },
+      "effects": [
+        "network",
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
       "type": "watchlists.getRows",
       "description": "Read displayed Watch rows/state or bounded formula-safe CSV text; no file/clipboard writes or freshness claim.",
       "mutates": false,
@@ -140,6 +227,7 @@
       "params": {
         "universe": "Exact offered universe ID",
         "sizeMode": "turnover|volume|percent|equal",
+        "turnoverScale": "linear|sqrt; session only, turnover only",
         "groupBy": "sector|none",
         "colorScale": "2|3|5|10",
         "limit": "0|50|100|250|500",
@@ -185,7 +273,8 @@
         "visibleRange": "{preset:5y|1y|6m|3m|1m|5d|1d} OR {from,to} epoch seconds",
         "goToDate": "UTC date, offset ISO timestamp, or epoch seconds.",
         "timezone": "Available timezone ID from viewState.",
-        "legend": "{ohlcVisible:boolean}"
+        "legend": "{ohlcVisible:boolean}",
+        "mainSeriesVisible": "Optional boolean."
       },
       "effects": [
         "navigate",
@@ -987,7 +1076,7 @@
     },
     {
       "type": "brokers.list",
-      "description": "List broker accounts this Desktop can read (Portfolio panel): Fyers chart-feed login, Fyers Desktop login, Zerodha Kite and extra Fyers accounts, the Paper (live market) account when it is turned on, with connected/signed-out state, which can trade (kite, fyers, paper) and the chart-overlay switches. Never returns credentials.",
+      "description": "List broker accounts readable here (Fyers chart-feed login, Fyers Desktop login, Zerodha Kite, extra Fyers IDs, Paper when on) with connection state, which can trade (kite, fyers, paper) and chart-overlay switches. Never returns credentials.",
       "mutates": false,
       "params": {},
       "effects": [
@@ -1000,7 +1089,7 @@
       "description": "Read live broker data for one account from brokers.list: holdings, positions, orders (status all|open|complete|cancelled|rejected), trades (today's fills) or funds. Rows are normalized like the Portfolio panel with a summary. Uses broker API quota; never places orders.",
       "mutates": false,
       "params": {
-        "account": "Required account id from brokers.list (fyers-local, fyers, kite, paper or account:<id>)",
+        "account": "Required account id from brokers.list",
         "section": "Required holdings|positions|orders|trades|funds",
         "status": "orders only: all|open|complete|cancelled|rejected (default all)",
         "symbol": "Optional case-insensitive symbol/name filter, e.g. SBIN",
@@ -1014,22 +1103,23 @@
     },
     {
       "type": "brokers.trade",
-      "description": "kite|fyers: open a real order dialog/ticket; nothing is sent until the user clicks; poll brokers.tradeStatus with requestId. paper: simulated live-market account, executed at once (status ok/error, orderId) on any chart symbol (NSE:SBIN, FX_IDC:XAUUSD); market fills need a fresh chart price. Actions: cancel_order/modify_order (orderId), exit_position (whole position at market), position_order (intent exit|add|stop|target), place_order (side, orderType, product, quantity, price, triggerPrice).",
+      "description": "kite|fyers: user must click the order dialog; poll tradeStatus. paper: simulated, runs directly; market fills need fresh chart prices. exit_all reviews every position, then sends sequential market exits; reports partial failures. Risk guard applies to entries.",
       "mutates": true,
       "params": {
         "account": "Required kite|fyers|paper",
-        "action": "Required cancel_order|modify_order|exit_position|position_order|place_order",
+        "action": "Required cancel_order|modify_order|exit_position|position_order|place_order|exit_all",
+        "cancelOpenOrders": "exit_all only: optionally cancel all working orders first (default false)",
         "orderId": "cancel_order/modify_order: order_id from brokers.read orders",
-        "quantity": "modify_order: optional proposed total quantity; position_order: optional quantity (exit/stop/target at most the open quantity); place_order: optional quantity (MCX in lots, NFO in units)",
-        "price": "modify_order/position_order/place_order: optional limit price (LIMIT, SL)",
-        "triggerPrice": "modify_order/position_order (stop)/place_order (SL, SL-M): optional trigger price",
-        "symbol": "exit_position/position_order: EXCHANGE:TRADINGSYMBOL from brokers.read positions; place_order: Kite instrument, e.g. NSE:SBIN, NFO:NIFTY26NOVFUT, MCX:GOLDM26DECFUT (paper: any chart symbol, e.g. FX_IDC:XAUUSD)",
-        "product": "exit_position/position_order: CNC|MIS|NRML|MTF when the symbol has several open positions; place_order: MIS|CNC for equity, MIS|NRML for F&O and MCX",
+        "quantity": "Optional. modify_order: total; position_order: <= open qty for exit/stop/target; place_order: MCX lots, NFO units",
+        "price": "modify_order/position_order/place_order: limit price (LIMIT, SL)",
+        "triggerPrice": "modify_order/position_order stop/place_order SL|SL-M: trigger price",
+        "symbol": "exit_position/position_order: EXCHANGE:SYMBOL from positions; place_order: tradable EXCHANGE:SYMBOL (paper: any chart symbol)",
+        "product": "exit_position/position_order: required if ambiguous; place_order: MIS|CNC equity, MIS|NRML F&O/MCX",
         "side": "place_order: Required buy|sell",
         "intent": "position_order: Required exit|add|stop|target",
-        "orderType": "position_order: optional exit/add MARKET|LIMIT, stop SL|SL-M, target LIMIT; place_order: optional MARKET|LIMIT|SL|SL-M (default MARKET)",
-        "newOrder": "position_order stop/target: optional true to place another order instead of editing the existing one (paper always places a new linked order; move an existing one with modify_order)",
-        "waitSeconds": "Optional 0-25 seconds to wait for the user's decision (default 20)"
+        "orderType": "position_order: exit/add MARKET|LIMIT, stop SL|SL-M, target LIMIT; place_order: MARKET|LIMIT|SL|SL-M; default MARKET",
+        "newOrder": "position_order stop/target: true adds instead of editing (paper always adds)",
+        "waitSeconds": "Optional 0-25 seconds to wait (default 20)"
       },
       "effects": [
         "ui",
@@ -1054,7 +1144,7 @@
     },
     {
       "type": "brokers.paperSession",
-      "description": "Manage the Paper (live market) account like the Paper sessions panel: enable|disable the account, start (name, capital) a fresh session, end (cancels working orders, squares off at the last price and archives it), pause (parks it with positions), resume a saved session, rename the running session or delete a saved one (deleting the running one clears its positions).",
+      "description": "Manage the Paper (live market) account: enable|disable, start (name, capital) a session, end (cancels orders, squares off at last price, archives), pause (keeps positions), resume a saved session, rename the running one or delete one (deleting the running one clears its positions).",
       "mutates": true,
       "params": {
         "action": "Required enable|disable|start|end|pause|resume|rename|delete",
@@ -1070,7 +1160,7 @@
     },
     {
       "type": "brokers.tradeStatus",
-      "description": "Poll a brokers.trade request: pending (dialog still open), dismissed (user declined/closed), ok (broker accepted) or error (broker rejected, with message). cancel=true closes a still-pending dialog without sending anything.",
+      "description": "Poll brokers.trade: pending, dismissed, ok (accepted, not filled), partial or error. exit_all includes per-row progress/results. cancel=true dismisses review or stops unsent batch rows; cannot recall sent requests.",
       "mutates": false,
       "params": {
         "requestId": "Required requestId from brokers.trade",
@@ -1083,7 +1173,7 @@
     },
     {
       "type": "brokers.signIn",
-      "description": "Open the broker's own sign-in window so the user can (re)connect: kite (Zerodha), fyers-local (Fyers chart-feed login) or fyers-account (add a Fyers ID or sign in again to an extra account; Fyers ends sessions daily). The user completes the login; poll brokers.list until connected.",
+      "description": "Open the broker's sign-in window for the user: kite (Zerodha), fyers-local (Fyers chart-feed login) or fyers-account (add/re-sign an extra Fyers ID; Fyers sessions end daily). Poll brokers.list until connected.",
       "mutates": false,
       "params": {
         "account": "Required kite|fyers-local|fyers-account"
@@ -1121,6 +1211,23 @@
         "positions": "Optional boolean position lines layer"
       },
       "effects": [
+        "write"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
+      "type": "brokers.riskGuard",
+      "description": "Read or set an account's Risk guard (enforced by the order ticket and one-click trades; exits always pass). Omit limits to read; null clears one. Raising or clearing asks the user.",
+      "mutates": true,
+      "params": {
+        "account": "Required account id from brokers.list",
+        "dailyLoss": "Optional max loss today",
+        "maxPositions": "Optional max open symbols",
+        "maxQuantity": "Optional max quantity per order",
+        "riskAmount": "Optional risk per trade for SL sizing"
+      },
+      "effects": [
+        "ui",
         "write"
       ],
       "requiresCompactCatalog": true
@@ -1741,19 +1848,19 @@
       "mutates": true,
       "permission": "indicators",
       "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
+        "runId": "Completed active run. Rerun Pine if missing fills, input metadata or frozen history.",
         "expectedRevision": "Current revision.",
         "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
+        "grid": "1-4 Python keys or Pine input IDs to value arrays; Cartesian max 12. Respect Pine types, bounds and options; no execution overrides.",
+        "trainBars": "Holdout/walkForward: >=2.",
+        "testBars": "Holdout/walkForward: >=2.",
+        "folds": "Walk-forward 1-5; max 65 evaluations (12 train + 1 selected test/fold), 1000 prefix callbacks.",
+        "warmupMode": "coldStart (default)|pastOnly (unscored history, flat start).",
+        "warmupBars": "pastOnly: 0-5000. Python prefix cap 1000; no Pine secondary warmup.",
+        "objective": "Train: maximize netPnl incl. open (default) or minimize maxDrawdown; ties by grid order.",
+        "minCompletedPositions": "Train: integer >=0 (default 0), closed positions/Pine lots, not legs.",
+        "maxDrawdown": "Train: nonnegative account units, not %.",
+        "search": "{method:sampled,version:floyd-mulberry32-v1,seed:string 1-80,budget:1-12}. Max 1000 unique scalars/key. Deterministic; seed/budget fixed at trial 1."
       },
       "effects": [
         "code",
@@ -2336,19 +2443,19 @@
       "description": "Compatibility alias for backtesting.optimizePreview. Read exact frozen candle dates, offsets, workload and validated candidate overrides without strategy execution or baseline changes; evidence-enabled runs may record exposure metadata.",
       "mutates": false,
       "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
+        "runId": "Completed active run. Rerun Pine if missing fills, input metadata or frozen history.",
         "expectedRevision": "Current revision.",
         "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
+        "grid": "1-4 Python keys or Pine input IDs to value arrays; Cartesian max 12. Respect Pine types, bounds and options; no execution overrides.",
+        "trainBars": "Holdout/walkForward: >=2.",
+        "testBars": "Holdout/walkForward: >=2.",
+        "folds": "Walk-forward 1-5; max 65 evaluations (12 train + 1 selected test/fold), 1000 prefix callbacks.",
+        "warmupMode": "coldStart (default)|pastOnly (unscored history, flat start).",
+        "warmupBars": "pastOnly: 0-5000. Python prefix cap 1000; no Pine secondary warmup.",
+        "objective": "Train: maximize netPnl incl. open (default) or minimize maxDrawdown; ties by grid order.",
+        "minCompletedPositions": "Train: integer >=0 (default 0), closed positions/Pine lots, not legs.",
+        "maxDrawdown": "Train: nonnegative account units, not %.",
+        "search": "{method:sampled,version:floyd-mulberry32-v1,seed:string 1-80,budget:1-12}. Max 1000 unique scalars/key. Deterministic; seed/budget fixed at trial 1."
       },
       "effects": [
         "none"
@@ -2360,19 +2467,19 @@
       "mutates": true,
       "permission": "indicators",
       "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
+        "runId": "Completed active run. Rerun Pine if missing fills, input metadata or frozen history.",
         "expectedRevision": "Current revision.",
         "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
+        "grid": "1-4 Python keys or Pine input IDs to value arrays; Cartesian max 12. Respect Pine types, bounds and options; no execution overrides.",
+        "trainBars": "Holdout/walkForward: >=2.",
+        "testBars": "Holdout/walkForward: >=2.",
+        "folds": "Walk-forward 1-5; max 65 evaluations (12 train + 1 selected test/fold), 1000 prefix callbacks.",
+        "warmupMode": "coldStart (default)|pastOnly (unscored history, flat start).",
+        "warmupBars": "pastOnly: 0-5000. Python prefix cap 1000; no Pine secondary warmup.",
+        "objective": "Train: maximize netPnl incl. open (default) or minimize maxDrawdown; ties by grid order.",
+        "minCompletedPositions": "Train: integer >=0 (default 0), closed positions/Pine lots, not legs.",
+        "maxDrawdown": "Train: nonnegative account units, not %.",
+        "search": "{method:sampled,version:floyd-mulberry32-v1,seed:string 1-80,budget:1-12}. Max 1000 unique scalars/key. Deterministic; seed/budget fixed at trial 1."
       },
       "effects": [
         "code",
@@ -2403,19 +2510,19 @@
       "mutates": true,
       "permission": "indicators",
       "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
+        "runId": "Completed active run. Rerun Pine if missing fills, input metadata or frozen history.",
         "expectedRevision": "Current revision.",
         "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
+        "grid": "1-4 Python keys or Pine input IDs to value arrays; Cartesian max 12. Respect Pine types, bounds and options; no execution overrides.",
+        "trainBars": "Holdout/walkForward: >=2.",
+        "testBars": "Holdout/walkForward: >=2.",
+        "folds": "Walk-forward 1-5; max 65 evaluations (12 train + 1 selected test/fold), 1000 prefix callbacks.",
+        "warmupMode": "coldStart (default)|pastOnly (unscored history, flat start).",
+        "warmupBars": "pastOnly: 0-5000. Python prefix cap 1000; no Pine secondary warmup.",
+        "objective": "Train: maximize netPnl incl. open (default) or minimize maxDrawdown; ties by grid order.",
+        "minCompletedPositions": "Train: integer >=0 (default 0), closed positions/Pine lots, not legs.",
+        "maxDrawdown": "Train: nonnegative account units, not %.",
+        "search": "{method:sampled,version:floyd-mulberry32-v1,seed:string 1-80,budget:1-12}. Max 1000 unique scalars/key. Deterministic; seed/budget fixed at trial 1."
       },
       "effects": [
         "code",
@@ -2427,19 +2534,19 @@
       "description": "Read exact frozen candle dates, offsets, workload and validated candidate overrides without strategy execution or baseline changes; evidence-enabled runs may record exposure metadata.",
       "mutates": false,
       "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
+        "runId": "Completed active run. Rerun Pine if missing fills, input metadata or frozen history.",
         "expectedRevision": "Current revision.",
         "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
+        "grid": "1-4 Python keys or Pine input IDs to value arrays; Cartesian max 12. Respect Pine types, bounds and options; no execution overrides.",
+        "trainBars": "Holdout/walkForward: >=2.",
+        "testBars": "Holdout/walkForward: >=2.",
+        "folds": "Walk-forward 1-5; max 65 evaluations (12 train + 1 selected test/fold), 1000 prefix callbacks.",
+        "warmupMode": "coldStart (default)|pastOnly (unscored history, flat start).",
+        "warmupBars": "pastOnly: 0-5000. Python prefix cap 1000; no Pine secondary warmup.",
+        "objective": "Train: maximize netPnl incl. open (default) or minimize maxDrawdown; ties by grid order.",
+        "minCompletedPositions": "Train: integer >=0 (default 0), closed positions/Pine lots, not legs.",
+        "maxDrawdown": "Train: nonnegative account units, not %.",
+        "search": "{method:sampled,version:floyd-mulberry32-v1,seed:string 1-80,budget:1-12}. Max 1000 unique scalars/key. Deterministic; seed/budget fixed at trial 1."
       },
       "effects": [
         "none"
@@ -2451,19 +2558,19 @@
       "mutates": true,
       "permission": "indicators",
       "params": {
-        "runId": "Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first.",
+        "runId": "Completed active run. Rerun Pine if missing fills, input metadata or frozen history.",
         "expectedRevision": "Current revision.",
         "mode": "sweep|holdout|walkForward.",
-        "grid": "Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides.",
-        "trainBars": "Required for holdout/walkForward >=2.",
-        "testBars": "Required for holdout/walkForward >=2.",
-        "folds": "Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks.",
-        "warmupMode": "Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account.",
-        "warmupBars": "Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported.",
-        "objective": "Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market.",
-        "minCompletedPositions": "Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only.",
-        "maxDrawdown": "Optional nonnegative maximum training drawdown in account currency/units, NOT percent.",
-        "search": "Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt."
+        "grid": "1-4 Python keys or Pine input IDs to value arrays; Cartesian max 12. Respect Pine types, bounds and options; no execution overrides.",
+        "trainBars": "Holdout/walkForward: >=2.",
+        "testBars": "Holdout/walkForward: >=2.",
+        "folds": "Walk-forward 1-5; max 65 evaluations (12 train + 1 selected test/fold), 1000 prefix callbacks.",
+        "warmupMode": "coldStart (default)|pastOnly (unscored history, flat start).",
+        "warmupBars": "pastOnly: 0-5000. Python prefix cap 1000; no Pine secondary warmup.",
+        "objective": "Train: maximize netPnl incl. open (default) or minimize maxDrawdown; ties by grid order.",
+        "minCompletedPositions": "Train: integer >=0 (default 0), closed positions/Pine lots, not legs.",
+        "maxDrawdown": "Train: nonnegative account units, not %.",
+        "search": "{method:sampled,version:floyd-mulberry32-v1,seed:string 1-80,budget:1-12}. Max 1000 unique scalars/key. Deterministic; seed/budget fixed at trial 1."
       },
       "effects": [
         "code",

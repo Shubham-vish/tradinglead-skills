@@ -23,7 +23,8 @@ function ownerFor(type) {
 	const [family, action] = canonical.split(".");
 	if (family === "backtesting") return optimization.has(action) ? "tl-strategy-optimization" : paper.has(action) ? "tl-paper-trading" : "tl-backtesting";
 	const owner = {
-		workspace: "tl-desktop", ui: "tl-desktop", demo: "tl-desktop", replay: "tl-desktop", chart: "tl-charts", studies: "tl-charts", drawingTemplates: "tl-charts", studyTemplates: "tl-charts",
+		chat: "tl-desktop", technicals: "tl-markets",
+		account: "tl-desktop", workspace: "tl-desktop", ui: "tl-desktop", demo: "tl-desktop", replay: "tl-desktop", chart: "tl-charts", studies: "tl-charts", drawingTemplates: "tl-charts", studyTemplates: "tl-charts",
 		drawings: "tl-charts", layout: "tl-charts", grid: "tl-charts", feeds: "tl-charts",
 		watchlists: "tl-markets", symbol: "tl-markets", peers: "tl-markets", indices: "tl-markets",
 		heatmap: "tl-markets", intelligence: "tl-markets", futures: "tl-markets", universe: "tl-markets",

@@ -7,7 +7,7 @@ Do not infer grant permissions from `mutates`: Desktop discovery can omit struct
 
 ## `brokers.list`
 
-List broker accounts this Desktop can read (Portfolio panel): Fyers chart-feed login, Fyers Desktop login, Zerodha Kite and extra Fyers accounts, the Paper (live market) account when it is turned on, with connected/signed-out state, which can trade (kite, fyers, paper) and the chart-overlay switches. Never returns credentials.
+List broker accounts readable here (Fyers chart-feed login, Fyers Desktop login, Zerodha Kite, extra Fyers IDs, Paper when on) with connection state, which can trade (kite, fyers, paper) and chart-overlay switches. Never returns credentials.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -27,7 +27,7 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 
 | Parameter | Contract |
 | --- | --- |
-| `account` | Required account id from brokers.list (fyers-local, fyers, kite, paper or account:<id>) |
+| `account` | Required account id from brokers.list |
 | `section` | Required holdings\|positions\|orders\|trades\|funds |
 | `status` | orders only: all\|open\|complete\|cancelled\|rejected (default all) |
 | `symbol` | Optional case-insensitive symbol/name filter, e.g. SBIN |
@@ -35,7 +35,7 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 
 ## `brokers.trade`
 
-kite|fyers: open a real order dialog/ticket; nothing is sent until the user clicks; poll brokers.tradeStatus with requestId. paper: simulated live-market account, executed at once (status ok/error, orderId) on any chart symbol (NSE:SBIN, FX_IDC:XAUUSD); market fills need a fresh chart price. Actions: cancel_order/modify_order (orderId), exit_position (whole position at market), position_order (intent exit|add|stop|target), place_order (side, orderType, product, quantity, price, triggerPrice).
+kite|fyers: user must click the order dialog; poll tradeStatus. paper: simulated, runs directly; market fills need fresh chart prices. exit_all reviews every position, then sends sequential market exits; reports partial failures. Risk guard applies to entries.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **ui, quota, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -45,18 +45,19 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 | Parameter | Contract |
 | --- | --- |
 | `account` | Required kite\|fyers\|paper |
-| `action` | Required cancel_order\|modify_order\|exit_position\|position_order\|place_order |
+| `action` | Required cancel_order\|modify_order\|exit_position\|position_order\|place_order\|exit_all |
+| `cancelOpenOrders` | exit_all only: optionally cancel all working orders first (default false) |
 | `orderId` | cancel_order/modify_order: order_id from brokers.read orders |
-| `quantity` | modify_order: optional proposed total quantity; position_order: optional quantity (exit/stop/target at most the open quantity); place_order: optional quantity (MCX in lots, NFO in units) |
-| `price` | modify_order/position_order/place_order: optional limit price (LIMIT, SL) |
-| `triggerPrice` | modify_order/position_order (stop)/place_order (SL, SL-M): optional trigger price |
-| `symbol` | exit_position/position_order: EXCHANGE:TRADINGSYMBOL from brokers.read positions; place_order: Kite instrument, e.g. NSE:SBIN, NFO:NIFTY26NOVFUT, MCX:GOLDM26DECFUT (paper: any chart symbol, e.g. FX_IDC:XAUUSD) |
-| `product` | exit_position/position_order: CNC\|MIS\|NRML\|MTF when the symbol has several open positions; place_order: MIS\|CNC for equity, MIS\|NRML for F&O and MCX |
+| `quantity` | Optional. modify_order: total; position_order: <= open qty for exit/stop/target; place_order: MCX lots, NFO units |
+| `price` | modify_order/position_order/place_order: limit price (LIMIT, SL) |
+| `triggerPrice` | modify_order/position_order stop/place_order SL\|SL-M: trigger price |
+| `symbol` | exit_position/position_order: EXCHANGE:SYMBOL from positions; place_order: tradable EXCHANGE:SYMBOL (paper: any chart symbol) |
+| `product` | exit_position/position_order: required if ambiguous; place_order: MIS\|CNC equity, MIS\|NRML F&O/MCX |
 | `side` | place_order: Required buy\|sell |
 | `intent` | position_order: Required exit\|add\|stop\|target |
-| `orderType` | position_order: optional exit/add MARKET\|LIMIT, stop SL\|SL-M, target LIMIT; place_order: optional MARKET\|LIMIT\|SL\|SL-M (default MARKET) |
-| `newOrder` | position_order stop/target: optional true to place another order instead of editing the existing one (paper always places a new linked order; move an existing one with modify_order) |
-| `waitSeconds` | Optional 0-25 seconds to wait for the user's decision (default 20) |
+| `orderType` | position_order: exit/add MARKET\|LIMIT, stop SL\|SL-M, target LIMIT; place_order: MARKET\|LIMIT\|SL\|SL-M; default MARKET |
+| `newOrder` | position_order stop/target: true adds instead of editing (paper always adds) |
+| `waitSeconds` | Optional 0-25 seconds to wait (default 20) |
 
 ## `brokers.paperState`
 
@@ -74,7 +75,7 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 
 ## `brokers.paperSession`
 
-Manage the Paper (live market) account like the Paper sessions panel: enable|disable the account, start (name, capital) a fresh session, end (cancels working orders, squares off at the last price and archives it), pause (parks it with positions), resume a saved session, rename the running session or delete a saved one (deleting the running one clears its positions).
+Manage the Paper (live market) account: enable|disable, start (name, capital) a session, end (cancels orders, squares off at last price, archives), pause (keeps positions), resume a saved session, rename the running one or delete one (deleting the running one clears its positions).
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **ui, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -90,7 +91,7 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 
 ## `brokers.tradeStatus`
 
-Poll a brokers.trade request: pending (dialog still open), dismissed (user declined/closed), ok (broker accepted) or error (broker rejected, with message). cancel=true closes a still-pending dialog without sending anything.
+Poll brokers.trade: pending, dismissed, ok (accepted, not filled), partial or error. exit_all includes per-row progress/results. cancel=true dismisses review or stops unsent batch rows; cannot recall sent requests.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -104,7 +105,7 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 
 ## `brokers.signIn`
 
-Open the broker's own sign-in window so the user can (re)connect: kite (Zerodha), fyers-local (Fyers chart-feed login) or fyers-account (add a Fyers ID or sign in again to an extra account; Fyers ends sessions daily). The user completes the login; poll brokers.list until connected.
+Open the broker's sign-in window for the user: kite (Zerodha), fyers-local (Fyers chart-feed login) or fyers-account (add/re-sign an extra Fyers ID; Fyers sessions end daily). Poll brokers.list until connected.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **ui, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -145,3 +146,20 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 | `trades` | Optional boolean trade markers layer |
 | `orders` | Optional boolean working-order lines layer |
 | `positions` | Optional boolean position lines layer |
+
+## `brokers.riskGuard`
+
+Read or set an account's Risk guard (enforced by the order ticket and one-click trades; exits always pass). Omit limits to read; null clears one. Raising or clearing asks the user.
+
+Retry key: **required**. External local-assistant access is still required.
+Effects: **ui, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
+| Parameter | Contract |
+| --- | --- |
+| `account` | Required account id from brokers.list |
+| `dailyLoss` | Optional max loss today |
+| `maxPositions` | Optional max open symbols |
+| `maxQuantity` | Optional max quantity per order |
+| `riskAmount` | Optional risk per trade for SL sizing |

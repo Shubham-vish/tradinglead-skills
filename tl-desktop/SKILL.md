@@ -9,6 +9,18 @@ Load this before using any TradingLead product command. Read
 [commands.md](commands.md) for this skill's exact command fields and native
 Desktop controls. Use the installed app's live capabilities as authoritative.
 
+## Account devices
+
+`account.sessions` pages TradingLead product sessions, not ContentLead cookie
+sessions. Platform names are unverified display hints; `lastSeenAt` records
+sign-in/renewal, not every interaction. `account.revokeSessions` requires
+`confirm:true`, a retry key, and a fresh session-bound proof obtained by the
+human in the account page. Never request verification codes or credentials
+through agent commands. On `USER_VERIFICATION_REQUIRED`, hand off to the UI.
+Revocation preserves the caller; existing stateless data-API tokens may remain
+usable for up to 24 hours. An uncertain response requires inspection, not a
+new automatic write. These commands do not unlock real trading.
+
 ## Connect without exposing credentials
 
 For apps containing managed AI integration, use `tradinglead --help`, then

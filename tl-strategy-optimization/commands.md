@@ -117,19 +117,19 @@ Local indicator/backtesting grant required.
 
 | Parameter | Contract |
 | --- | --- |
-| `runId` | Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first. |
+| `runId` | Completed active run. Rerun Pine if missing fills, input metadata or frozen history. |
 | `expectedRevision` | Current revision. |
 | `mode` | sweep\|holdout\|walkForward. |
-| `grid` | Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides. |
-| `trainBars` | Required for holdout/walkForward >=2. |
-| `testBars` | Required for holdout/walkForward >=2. |
-| `folds` | Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks. |
-| `warmupMode` | Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account. |
-| `warmupBars` | Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported. |
-| `objective` | Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market. |
-| `minCompletedPositions` | Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only. |
-| `maxDrawdown` | Optional nonnegative maximum training drawdown in account currency/units, NOT percent. |
-| `search` | Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt. |
+| `grid` | 1-4 Python keys or Pine input IDs to value arrays; Cartesian max 12. Respect Pine types, bounds and options; no execution overrides. |
+| `trainBars` | Holdout/walkForward: >=2. |
+| `testBars` | Holdout/walkForward: >=2. |
+| `folds` | Walk-forward 1-5; max 65 evaluations (12 train + 1 selected test/fold), 1000 prefix callbacks. |
+| `warmupMode` | coldStart (default)\|pastOnly (unscored history, flat start). |
+| `warmupBars` | pastOnly: 0-5000. Python prefix cap 1000; no Pine secondary warmup. |
+| `objective` | Train: maximize netPnl incl. open (default) or minimize maxDrawdown; ties by grid order. |
+| `minCompletedPositions` | Train: integer >=0 (default 0), closed positions/Pine lots, not legs. |
+| `maxDrawdown` | Train: nonnegative account units, not %. |
+| `search` | {method:sampled,version:floyd-mulberry32-v1,seed:string 1-80,budget:1-12}. Max 1000 unique scalars/key. Deterministic; seed/budget fixed at trial 1. |
 
 Compatibility aliases: `backtesting.research`, `simulation.research`. Same validation, grants, cancellation, runtime and retry identity; prefer the canonical name.
 
@@ -142,19 +142,19 @@ Effects: **none**. These are possible consequences, not permissions. Writes run 
 
 | Parameter | Contract |
 | --- | --- |
-| `runId` | Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first. |
+| `runId` | Completed active run. Rerun Pine if missing fills, input metadata or frozen history. |
 | `expectedRevision` | Current revision. |
 | `mode` | sweep\|holdout\|walkForward. |
-| `grid` | Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides. |
-| `trainBars` | Required for holdout/walkForward >=2. |
-| `testBars` | Required for holdout/walkForward >=2. |
-| `folds` | Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks. |
-| `warmupMode` | Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account. |
-| `warmupBars` | Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported. |
-| `objective` | Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market. |
-| `minCompletedPositions` | Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only. |
-| `maxDrawdown` | Optional nonnegative maximum training drawdown in account currency/units, NOT percent. |
-| `search` | Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt. |
+| `grid` | 1-4 Python keys or Pine input IDs to value arrays; Cartesian max 12. Respect Pine types, bounds and options; no execution overrides. |
+| `trainBars` | Holdout/walkForward: >=2. |
+| `testBars` | Holdout/walkForward: >=2. |
+| `folds` | Walk-forward 1-5; max 65 evaluations (12 train + 1 selected test/fold), 1000 prefix callbacks. |
+| `warmupMode` | coldStart (default)\|pastOnly (unscored history, flat start). |
+| `warmupBars` | pastOnly: 0-5000. Python prefix cap 1000; no Pine secondary warmup. |
+| `objective` | Train: maximize netPnl incl. open (default) or minimize maxDrawdown; ties by grid order. |
+| `minCompletedPositions` | Train: integer >=0 (default 0), closed positions/Pine lots, not legs. |
+| `maxDrawdown` | Train: nonnegative account units, not %. |
+| `search` | {method:sampled,version:floyd-mulberry32-v1,seed:string 1-80,budget:1-12}. Max 1000 unique scalars/key. Deterministic; seed/budget fixed at trial 1. |
 
 Compatibility aliases: `backtesting.researchPreview`, `simulation.researchPreview`. Same validation, grants, cancellation, runtime and retry identity; prefer the canonical name.
 
@@ -168,19 +168,19 @@ Local indicator/backtesting grant required.
 
 | Parameter | Contract |
 | --- | --- |
-| `runId` | Completed active backtest. Legacy Pine runs without authoritative fills/input metadata/frozen request history must be rerun first. |
+| `runId` | Completed active run. Rerun Pine if missing fills, input metadata or frozen history. |
 | `expectedRevision` | Current revision. |
 | `mode` | sweep\|holdout\|walkForward. |
-| `grid` | Up to 4 Python parameter keys or declared Pine input variable IDs with value arrays; Cartesian max12. Pine values must satisfy declared types, bounds and options; not strategy execution-setting overrides. |
-| `trainBars` | Required for holdout/walkForward >=2. |
-| `testBars` | Required for holdout/walkForward >=2. |
-| `folds` | Walk-forward 1-5. Maximum 65 evaluations: 12 training candidates plus one selected test per fold; 1000 sequential prefix callbacks. |
-| `warmupMode` | Optional coldStart (legacy default) or pastOnly. Past-only uses preceding unscored indicator candles and a flat scored account. |
-| `warmupBars` | Optional 0-5000 preceding candles with pastOnly. Python recalculates each scored prefix (1000 callbacks maximum); Pine secondary warmup is unsupported. |
-| `objective` | Optional netPnl (highest, default) or maxDrawdown (lowest); training-only; ties grid order. P&L includes open mark-to-market. |
-| `minCompletedPositions` | Optional integer >=0 default0. Fully completed positions (Pine entry lots), not exit legs; checked on training only. |
-| `maxDrawdown` | Optional nonnegative maximum training drawdown in account currency/units, NOT percent. |
-| `search` | Optional {method:sampled,version:floyd-mulberry32-v1,seed:1-80 character string,budget:1-12}. Up to 1000 unique scalar values per key; finite deterministic sampling, never materializes the Cartesian product. Seed/budget pin at first trial; edits require a new attempt. |
+| `grid` | 1-4 Python keys or Pine input IDs to value arrays; Cartesian max 12. Respect Pine types, bounds and options; no execution overrides. |
+| `trainBars` | Holdout/walkForward: >=2. |
+| `testBars` | Holdout/walkForward: >=2. |
+| `folds` | Walk-forward 1-5; max 65 evaluations (12 train + 1 selected test/fold), 1000 prefix callbacks. |
+| `warmupMode` | coldStart (default)\|pastOnly (unscored history, flat start). |
+| `warmupBars` | pastOnly: 0-5000. Python prefix cap 1000; no Pine secondary warmup. |
+| `objective` | Train: maximize netPnl incl. open (default) or minimize maxDrawdown; ties by grid order. |
+| `minCompletedPositions` | Train: integer >=0 (default 0), closed positions/Pine lots, not legs. |
+| `maxDrawdown` | Train: nonnegative account units, not %. |
+| `search` | {method:sampled,version:floyd-mulberry32-v1,seed:string 1-80,budget:1-12}. Max 1000 unique scalars/key. Deterministic; seed/budget fixed at trial 1. |
 
 Compatibility aliases: `backtesting.researchMeasure`, `simulation.researchMeasure`. Same validation, grants, cancellation, runtime and retry identity; prefer the canonical name.
 

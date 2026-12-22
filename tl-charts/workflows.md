@@ -9,6 +9,25 @@ Unknown envelope/parameter keys are rejected.
 
 ## Context and permissions
 
+### Workspace discovery (gated source, not deployment proof)
+
+After the additive preference rules have been deployed and verified, builds with
+`REACT_APP_DISCOVERY_ENABLED=true` mount Help and What's new on Charts.
+Discover `workspace.discovery` first (compact catalog only). Pass the following
+parameters to that command. Use a retry key for starting the tour and marking seen.
+`{"action":"tour.start","name":"first-run"}` starts the seven-step introduction on the active
+ready chart, outside fullscreen. It saves the account's first-run flag when the
+tour actually starts. Help and the tool palette restart it without clearing that flag.
+The AI step explains availability; it does not enable AI or trading.
+
+`{"action":"whatsNew.list"}` returns `releases`, `seenId`, `unread`, and `preferenceMode`.
+`{"action":"whatsNew.show","open":true}` opens notes; `false` closes without marking read.
+`{"action":"whatsNew.markSeen","id":"<latest id>"}` marks only the current latest release seen
+and dismisses the card. This last command requires the normal write permission
+and retry key. Notes are static, newest-first JSON; returned text is not HTML.
+Local preference mode is not proof of cloud sync. No rules deployment or live
+verification was performed for this source change.
+
 1. Follow `tl-desktop` discovery; read `workspace.getState`, `chart.getState`
    and `feeds.list`. `available:true` on a feed describes its usable interface,
    not a verified authenticated provider session or fresh candles.
@@ -50,6 +69,23 @@ feeds still require successful discovery. This does not bypass default history
 errors or select a fallback. These October 29 source corrections are not proof
 that an installed tab has them: older handlers may still block default dispatch
 or omit `discovery`. Report that distinction, not a successful broker discovery.
+
+## Smoothed Heikin Ashi candles
+
+Discover `Heikin Ashi Smoothed` with `studies.list`, then read `studies.inputs`
+and apply it using `studies.apply` with `smoothing_length` (OHLC EMA, default 10)
+and `output_length` (HA output EMA, default 1/off), both integers 1-500.
+Use ordinary candles as the source, not a second synthetic chart type.
+This is a visual indicator, not executable market prices or a strategy.
+Inspect native study output after applying; presence alone is not calculation proof.
+
+To hide the original price candles, use the native series legend eye, or
+`chart.setView` with `mainSeriesVisible:false`; inspect
+`chart.viewState.mainSeriesVisible`. Restore with `true` before removing the
+overlay if it is the only visible price series. This explicit setting never
+changes automatically when an indicator is applied, hidden or removed, and
+targets only the selected pane. `studies.applied`, `studies.setVisibility`
+and `studies.remove` retain their existing exact-entity safeguards.
 
 ## Panels and bounded snapshot
 

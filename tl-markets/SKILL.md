@@ -269,6 +269,16 @@ quotes; receipt time is not provider freshness.
 has current quotes (no time series or period returns), so do not ask for or
 invent a 1W/1M view. The heatmap error Retry button is UI-only.
 
+`turnoverScale: "linear"|"sqrt"` controls tile **area** when `sizeMode:"turnover"`.
+It is session-only (default `linear`), returned separately from synced `settings`
+by both configure and getState. Set both fields to request square-root turnover;
+changing the scale alone leaves the selected size mode unchanged. No new synced
+preference fields or values are written. Market-cap sizing is unavailable because
+the quote summaries do not contain market cap; never treat traded value as cap.
+The picker features published Nifty 50/Next 50 memberships and the offered
+F&O Stocks cash-underlying category; sectoral index universes remain available.
+Sector labels derive from index membership, not a complete industry taxonomy.
+
 ## Market Intelligence and Futures
 
 After opening Intelligence, read `intelligence.catalog` (up to 50 authorized

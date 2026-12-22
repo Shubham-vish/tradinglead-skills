@@ -243,6 +243,12 @@ not prove data freshness. Do not repeat it in loops; the payload is large.
      verify with `studies.applied`.
    - `{"action":"delete","name":"...","confirm":true}`; unknown names fail
      `STUDY_TEMPLATE_NOT_FOUND`.
+5. **TL Smart Money Concepts** is a native study (find it with `studies.list`,
+   inputs via `studies.inputs`). It draws locked, unsaved shapes for BOS/CHoCH,
+   order blocks, fair value gaps and equal highs/lows from the loaded candles;
+   they are owned by the study, so `drawings.*` cannot edit them. Settings:
+   swing length, which elements to show, show mitigated/filled zones, minimum
+   gap %, equal-level tolerance (× ATR14) and bars to scan. It is not alertable.
 
 ```json
 {"type":"studyTemplates.manage","params":{"action":"apply","name":"Momentum set","confirm":true},"idempotencyKey":"study-template-apply-001"}

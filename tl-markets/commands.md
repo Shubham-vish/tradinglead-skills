@@ -5,6 +5,21 @@ Use explicit tab targeting and inspect the final JSON status. Do not guess IDs o
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
 
+## `technicals.get`
+
+Ratings and ATR.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **quota, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
+| Parameter | Contract |
+| --- | --- |
+| `symbol` | Ticker |
+| `interval` | 1\|5\|15\|30\|60\|120\|240\|1D\|1W |
+| `feed` | Optional; default |
+
 ## `watchlists.getRows`
 
 Read displayed Watch rows/state or bounded formula-safe CSV text; no file/clipboard writes or freshness claim.
@@ -135,6 +150,7 @@ Effects: **panel, write**. These are possible consequences, not permissions. Wri
 | --- | --- |
 | `universe` | Exact offered universe ID |
 | `sizeMode` | turnover\|volume\|percent\|equal |
+| `turnoverScale` | linear\|sqrt; session only, turnover only |
 | `groupBy` | sector\|none |
 | `colorScale` | 2\|3\|5\|10 |
 | `limit` | 0\|50\|100\|250\|500 |
