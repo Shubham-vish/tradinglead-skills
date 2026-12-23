@@ -178,6 +178,9 @@ promise that an alert will fire or that a message was read. Not investment advic
 | Operation | Channel | Effect |
 | --- | --- | --- |
 | `link` | telegram, whatsapp | One-time URL for the user; not linked until they complete it |
+| `configure` | webhook + `url`, optional `secret` | Save one public HTTPS destination; omitted secret preserves it, `""` removes signing |
+| `enable` / `disable` | webhook | Pause/resume delivery without removing the URL |
+| `unlink` | webhook | Delete destination and secret; explicit user request only |
 | `enable` / `disable` | telegram, whatsapp, webpush (+`deviceId`) | Turn delivery on/off without unlinking |
 | `mute` | telegram + `duration` `1h`/`4h`/`morning` (until 9 AM IST) | Temporarily silence alerts; needs Telegram connected with alerts on (else `CHANNEL_NOT_ACTIVE`) |
 | `unmute` | telegram | Clear a mute set from the app, an agent or the Telegram bot |
@@ -189,6 +192,30 @@ means notifications are off server-wide; `NOTIFY_CHANNEL_UNAVAILABLE` means that
 channel is not configured. A plan without alert access shows `plan_required` in
 test/delivery results. The Telegram bot also offers mute/pause/test buttons,
 and the app has a Mute menu; respect a mute the user set unless they ask to clear it.
+
+### HTTPS webhook (source implementation; rediscover deployed support)
+
+`notifications.read` reports `channels.webhook` with `available`, `linked`, `enabled`,
+`url`, and `hasSecret`; it never returns the shared secret. Only configure if the
+user requested that destination. Use the existing compact `notifications.manage`:
+
+```json
+{"type":"notifications.manage","idempotencyKey":"webhook-config-001","params":{"operation":"configure","channel":"webhook","url":"https://hooks.example/alerts"}}
+```
+
+No test is sent by saving. Testing needs separate explicit consent:
+`{"operation":"test","channel":"webhook"}`. Use `enable`, `disable`, or `unlink`
+with `channel:"webhook"` for the other settings. Never echo a supplied secret.
+`NOTIFY_WEBHOOK_URL` rejects HTTP, credentials/fragments, or DNS resolving to any
+non-public address; `NOTIFY_WEBHOOK_DNS` asks the user to check DNS and retry.
+Availability requires the operator's webhook kill switch; never claim it is deployed.
+
+Receivers get JSON `{eventId,alertName,symbol,price,time,text,url}` with
+`Idempotency-Key: eventId`. If configured, `X-TL-Signature` is `sha256=` followed by
+hex HMAC-SHA256 of the exact raw body bytes using the shared secret.
+The receiver must deduplicate `eventId` before applying any side effects: a timeout
+can cause the same request to arrive again during the two bounded retries.
+This notification channel does not place or arm broker orders.
 
 ## Chart alerts (`alerts.*`)
 

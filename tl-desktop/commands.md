@@ -30,9 +30,8 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 
 | Parameter | Contract |
 | --- | --- |
-| `action` | tour.start\|whatsNew.list\|whatsNew.show\|whatsNew.markSeen |
+| `action` | tour.start\|whatsNew.list\|whatsNew.markSeen |
 | `name` | first-run |
-| `open` | boolean |
 | `id` | latest release id |
 
 ## `account.sessions`

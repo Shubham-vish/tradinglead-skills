@@ -17,13 +17,12 @@ Discover `workspace.discovery` first (compact catalog only). Pass the following
 parameters to that command. Use a retry key for starting the tour and marking seen.
 `{"action":"tour.start","name":"first-run"}` starts the seven-step introduction on the active
 ready chart, outside fullscreen. It saves the account's first-run flag when the
-tour actually starts. Help and the tool palette restart it without clearing that flag.
+tour actually starts. The tool palette restarts it without clearing that flag.
 The AI step explains availability; it does not enable AI or trading.
 
 `{"action":"whatsNew.list"}` returns `releases`, `seenId`, `unread`, and `preferenceMode`.
-`{"action":"whatsNew.show","open":true}` opens notes; `false` closes without marking read.
-`{"action":"whatsNew.markSeen","id":"<latest id>"}` marks only the current latest release seen
-and dismisses the card. This last command requires the normal write permission
+`{"action":"whatsNew.markSeen","id":"<latest id>"}` marks only the current latest release seen.
+Neither command displays a card. This last command requires the normal write permission
 and retry key. Notes are static, newest-first JSON; returned text is not HTML.
 Local preference mode is not proof of cloud sync. No rules deployment or live
 verification was performed for this source change.

@@ -42,7 +42,7 @@ Effects: **code, network, write**. These are possible consequences, not permissi
 
 ## `notifications.read`
 
-Read where server-alert notifications go: notify enabled, Telegram/WhatsApp link + enabled + mute, browser-push and iPhone (apns) devices, and reach (channels that would receive now). Chart (sidebar) alerts never notify.
+Read server-alert channels and reach: Telegram/WhatsApp, browser/iPhone devices and HTTPS webhook (secret never returned). Chart sidebar alerts never notify.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -53,7 +53,7 @@ Parameters: `{}`.
 
 ## `notifications.manage`
 
-Change notification channels. link (telegram|whatsapp) returns a one-time URL the user must open and press Start; poll notifications.read for linked. enable/disable/unlink; mute (telegram, duration 1h|4h|morning = until 9 AM IST) and unmute (telegram); test sends a real test message (5 per 10 min). Browser push subscribe is in-app only; iPhones are added only from the TradingLead iPhone app.
+Manage server-alert channels. link: Telegram/WhatsApp URL for human completion. configure: public HTTPS webhook URL, optional write-only secret. enable/disable/unlink; Telegram mute/unmute; test sends a real message (5/10min), only with user consent. Browser/iPhone registration stays in-app.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -62,10 +62,12 @@ Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omi
 
 | Parameter | Contract |
 | --- | --- |
-| `operation` | link\|enable\|disable\|mute\|unmute\|unlink\|test |
-| `channel` | telegram\|whatsapp\|webpush\|apns (test: optional = all enabled) |
+| `operation` | link\|enable\|disable\|mute\|unmute\|unlink\|test\|configure |
+| `channel` | telegram\|whatsapp\|webpush\|apns\|webhook (test: optional = all enabled) |
 | `deviceId` | webpush/apns enable/disable/unlink: device id from notifications.read |
 | `duration` | mute only: 1h\|4h\|morning |
+| `url` | configure webhook: public HTTPS URL, max 2048 |
+| `secret` | configure webhook: optional max 256; omitted preserves, empty clears |
 
 ## `alerts.list`
 
