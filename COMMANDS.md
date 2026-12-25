@@ -4,7 +4,7 @@ Generated from a bounded command-catalog snapshot; check the addressed app's liv
 Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
 Read each skill's workflow and rediscover live capabilities before execution.
 
-254 canonical commands; 60 compatibility aliases; 70 native Desktop controls.
+255 canonical commands; 60 compatibility aliases; 70 native Desktop controls.
 
 | Registered command | Skill | Retry key | Effects |
 | --- | --- | --- | --- |
@@ -68,6 +68,7 @@ Read each skill's workflow and rediscover live capabilities before execution.
 | `screening.load` | [tl-screening](tl-screening/SKILL.md) | Not required (parameterized writes still require it) | panel, network |
 | `screening.save` | [tl-screening](tl-screening/SKILL.md) | Required | network, panel, write |
 | `screening.delete` | [tl-screening](tl-screening/SKILL.md) | Required | network, panel, write |
+| `screening.schedules` | [tl-screening](tl-screening/SKILL.md) | Not required (parameterized writes still require it) | network, panel |
 | `patterns.getState` | [tl-patterns](tl-patterns/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `patterns.show` | [tl-patterns](tl-patterns/SKILL.md) | Not required (parameterized writes still require it) | panel |
 | `patterns.hide` | [tl-patterns](tl-patterns/SKILL.md) | Not required (parameterized writes still require it) | panel, write |

@@ -14,12 +14,12 @@ Effects: **network**. These are possible consequences, not permissions. Writes r
 
 | Parameter | Contract |
 | --- | --- |
-| `what` | capabilities\|preview\|runs\|run\|events\|groups\|group\|definition\|preflight |
+| `what` | capabilities\|preview\|runs\|run\|events\|activity\|groups\|group\|definition\|preflight |
 | `spec` | preflight\|definition: {name, symbol\|symbols (multi: Pine only, up to 100), interval ('5m','1h','1D' or seconds), dataSource? 'provider/source', adjustment?, lookbackBars?, frequency? once\|once_per_bar, trigger:{type:price,level,direction?,priceSource? close\|wick} \| {type:trend,points:[{time,price},{time,price}] (epoch seconds),direction?,priceSource?} \| {type:script,language pine\|python,source,inputs?,pineSettings?,pythonKind?,target? events\|condition,output?,direction?,level?} \| {type:flow,types,side?,minNotional?,cooldownSeconds?} (flow: explicit tlflow venue, interval 60, no candle settings)} |
 | `id` | Preview, run or group id (preview, run, events, group) |
-| `limit` | Optional page size: runs/groups 1-20, events 1-100 (1-20 with includeDelivery) |
+| `limit` | Optional page size: runs/groups/activity 1-20, events 1-100 (1-20 with includeDelivery) |
 | `cursor` | Optional cursor from a previous page |
-| `includeDelivery` | events: true to attach each event's notification outcome (sent = provider accepted, not read) |
+| `includeDelivery` | events: true to attach notification outcomes. activity always includes delivery across Cloud alerts (sent = provider accepted, not read). |
 
 ## `execution.manage`
 

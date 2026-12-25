@@ -882,6 +882,19 @@
       ]
     },
     {
+      "type": "screening.schedules",
+      "description": "Read cloud scan schedules or open review for the loaded saved rule. Start/stop only in app.",
+      "mutates": false,
+      "params": {
+        "review": "Optional true to show controls."
+      },
+      "effects": [
+        "network",
+        "panel"
+      ],
+      "requiresCompactCatalog": true
+    },
+    {
       "type": "patterns.getState",
       "description": "Read mounted Historical Patterns draft/revisions and job state without opening it. Unmounted: ready:false, draft:null. Use patterns.show to open.",
       "mutates": false,
@@ -1015,12 +1028,12 @@
       "description": "Cloud alerts: preflight a spec without saving or uploading scripts. Returns readyForPreview, source options, blockers and the definition if ready. A successful preview is still required. definition builds directly. Also read capabilities, previews, runs, events and groups.",
       "mutates": false,
       "params": {
-        "what": "capabilities|preview|runs|run|events|groups|group|definition|preflight",
+        "what": "capabilities|preview|runs|run|events|activity|groups|group|definition|preflight",
         "spec": "preflight|definition: {name, symbol|symbols (multi: Pine only, up to 100), interval ('5m','1h','1D' or seconds), dataSource? 'provider/source', adjustment?, lookbackBars?, frequency? once|once_per_bar, trigger:{type:price,level,direction?,priceSource? close|wick} | {type:trend,points:[{time,price},{time,price}] (epoch seconds),direction?,priceSource?} | {type:script,language pine|python,source,inputs?,pineSettings?,pythonKind?,target? events|condition,output?,direction?,level?} | {type:flow,types,side?,minNotional?,cooldownSeconds?} (flow: explicit tlflow venue, interval 60, no candle settings)}",
         "id": "Preview, run or group id (preview, run, events, group)",
-        "limit": "Optional page size: runs/groups 1-20, events 1-100 (1-20 with includeDelivery)",
+        "limit": "Optional page size: runs/groups/activity 1-20, events 1-100 (1-20 with includeDelivery)",
         "cursor": "Optional cursor from a previous page",
-        "includeDelivery": "events: true to attach each event's notification outcome (sent = provider accepted, not read)"
+        "includeDelivery": "events: true to attach notification outcomes. activity always includes delivery across Cloud alerts (sent = provider accepted, not read)."
       },
       "effects": [
         "network"

@@ -239,6 +239,20 @@ Neither recalculation nor a cache timestamp proves underlying market freshness.
 
 ### Save, load and reuse
 
+For recurring stock alerts, require both `screening.schedules` in the live
+catalog and `screening.catalog` → `capabilities.schedules:true`. Check
+`notifications.read` for connected channels. Load the saved screener with
+the intended stock list, then `screening.schedules {"review":true}`. The user
+starts or stops it in the Scanner. A schedule freezes 1–100 symbols, uses the
+saved version and consumes scan allowance. Changes to saved rules suspend it.
+Only rolling 5m/15m/1h/daily preset, custom, SQL (return `ticker`) and supported
+indicator scans qualify. First matches and later changes notify; a failed or
+partial scan is not an exit. Optional paper simulation is long-only, one share
+per match at the next scheduled close only. Missed orders expire. Each schedule
+has separate simulated cash, not the Paper account or a broker connection.
+Starting requires current plan access and an enabled delivery channel. Read
+`screening.schedules {}` for receipts, positions and fills.
+
 `screening.listSaved` refreshes account-owned metadata and etags; paginate it.
 `screening.load` takes an ID and the current draft revision. It updates the
 visible **Saved screener** dropdown and rule editor, retains the current input

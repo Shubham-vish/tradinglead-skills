@@ -237,6 +237,19 @@ Effects: **network, panel, write**. These are possible consequences, not permiss
 | `id` | Saved screener ID. |
 | `etag` | Current saved etag. |
 
+## `screening.schedules`
+
+Read cloud scan schedules or open review for the loaded saved rule. Start/stop only in app.
+
+Retry key: **not required**. External local-assistant access is still required.
+Effects: **network, panel**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
+
+Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
+
+| Parameter | Contract |
+| --- | --- |
+| `review` | Optional true to show controls. |
+
 ## `screener.listCapabilities`
 
 Discover supported backend screeners and their actual parameters before running a scan.
