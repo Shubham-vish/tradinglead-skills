@@ -55,6 +55,36 @@ tests:
         - path: data.runs
           type: array
 
+  - id: server-alerts.activity
+    name: Cross-run Activity returns a page without sending a notification
+    category: contract
+    tags: ["server-alerts", "activity"]
+    execute:
+      type: execution.read
+      params: {"what":"activity","limit":5}
+    assert:
+      response:
+        - path: status
+          equals: ok
+        - path: data.events
+          type: array
+
+  - id: server-alerts.schedules
+    name: Read schedules without opening review or starting a scan (requires enabled schedules)
+    category: contract
+    tags: ["server-alerts", "schedules"]
+    execute:
+      type: screening.schedules
+      params: {}
+    assert:
+      response:
+        - path: status
+          equals: ok
+        - path: data.items
+          type: array
+        - path: data.activation
+          equals: in-app
+
   - id: server-alerts.unknown-run
     name: An unknown run id returns an explicit error
     category: contract

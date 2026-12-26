@@ -251,7 +251,16 @@ partial scan is not an exit. Optional paper simulation is long-only, one share
 per match at the next scheduled close only. Missed orders expire. Each schedule
 has separate simulated cash, not the Paper account or a broker connection.
 Starting requires current plan access and an enabled delivery channel. Read
-`screening.schedules {}` for receipts, positions and fills.
+`screening.schedules {}` for receipts, positions and fills. `activation:"in-app"`
+is a handoff, not a running job. Inspect `items[].active`, `status`, `closedAt`
+and `delivery`. Check [tl-alerts](../tl-alerts/SKILL.md) for channel setup
+and webhook receipts. Up to five schedules per account; regular weekday
+5m/15m/1h/daily checks can use 75/25/7/1 scans per day respectively.
+Paper starts with INR 100,000, at most five long positions and no borrowing,
+fees, slippage or daily loss stop. At the next close it sells stocks that
+left the screen before buying new matches. The list retains only the latest
+50 fills, not a permanent journal. Stopping removes that
+schedule's simulation and history; preserve any requested evidence first.
 
 `screening.listSaved` refreshes account-owned metadata and etags; paginate it.
 `screening.load` takes an ID and the current draft revision. It updates the

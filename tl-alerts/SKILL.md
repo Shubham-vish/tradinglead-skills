@@ -1,6 +1,6 @@
 ---
 name: tl-alerts
-description: Set up and manage TradingLead alerts end to end through discovered commands. Chart (sidebar) price alerts — list/create/edit/pause/delete and trigger history. Server alerts (hosted runs and multi-ticker groups up to 100 tickers) — capabilities, preview, create, pause/resume/stop, edit tickers, run history with per-event notification delivery. Notification channels — read reach, link Telegram/WhatsApp (user taps the link), enable/disable/mute, send a test. Activation and browser push stay in-app. Not chart drawings (tl-charts), not broker orders.
+description: Set up TradingLead chart and cloud alerts. Read cross-run Activity and delivery receipts, preview and manage hosted runs and groups, configure HTTPS webhooks, check reach, link Telegram/WhatsApp and test channels. Use tl-screening for scheduled saved screens and simulated fills. Activation and browser push stay in-app. No broker orders.
 ---
 
 # TradingLead alerts and notifications
@@ -16,9 +16,18 @@ intended tab before use. The **Alerts** right-sidebar panel is
 | --- | --- | --- |
 | Where it runs | Keep Charts open and signed in; older builds may require the panel open | On TradingLead servers, app closed or open |
 | Trigger | Horizontal or trendline, last/close/wick depending on feed | Closed candles (level/trend), Pine/Python, or recorded order flow if offered |
-| Notifies | In-app Live card only | Telegram, WhatsApp, browser push (`notifications.*`) |
+| Notifies | In-app Live card only | Available linked channels, including WhatsApp, Telegram, push and HTTPS webhooks |
 | Multi-ticker | No | Pine groups only; respect the worker limit, never over 100 |
 | Starts | Immediately on create | Created **inactive**; the user activates it in-app |
+
+For **stocks entering or leaving a saved screen**, use
+[tl-screening](../tl-screening/SKILL.md), not a hosted run per stock. Check
+`notifications.read` first. Require `screening.schedules` and
+`screening.catalog` → `capabilities.schedules:true`. Read schedules with
+`screening.schedules {}`. Open `{"review":true}` only after confirming the
+saved rule and stock list. Starting and stopping remain in the Scanner.
+SQL screens must return `ticker`. Paper simulation is optional and separate
+from the user's Paper account.
 
 If the user wants "alert me on my phone" or "when the app is closed", that is a
 **server alert plus a notification channel**. Chart alerts never leave the app.
@@ -126,6 +135,28 @@ definition without saving, sending messages or uploading code:
 Never activate, test-send or unlink without the user's explicit request. Never
 promise that an alert will fire or that a message was read. Not investment advice.
 
+## Diagnose a missing cloud notification
+
+```json
+{"type":"execution.read","params":{"what":"activity","limit":20}}
+```
+
+Use this when the live `what` field offers `activity`. Read `events` across
+hosted runs. Pass `nextCursor` as `cursor` until null, even if a page is empty.
+For one run (also the fallback on older tabs), use `what:"events"` with
+`id`, `includeDelivery:true` and `limit:20`. Do not claim complete history
+from one page. `alerts.activity` is only for chart rules.
+
+1. Match `runId`, symbol and candle time. If missing, check run status,
+   activation time and closed candles. A preview is not a live trigger.
+2. Inspect `delivery.channels` and `delivery.reason`. A null receipt is
+   unknown, not failure. `retry` is not final. `sent` is provider acceptance,
+   not confirmation on the device. Do not replay a send to resolve uncertainty.
+3. Compare `notifications.read` → `reach` with the intended channel. This
+   is current reach, not the channel state when an old event occurred.
+   For scheduled screens inspect the schedule's `status`, `closedAt` and
+   `delivery` instead. An unchanged match set need not send anything.
+
 ## Server alert definition v1
 
 ```json
@@ -193,7 +224,7 @@ channel is not configured. A plan without alert access shows `plan_required` in
 test/delivery results. The Telegram bot also offers mute/pause/test buttons,
 and the app has a Mute menu; respect a mute the user set unless they ask to clear it.
 
-### HTTPS webhook (source implementation; rediscover deployed support)
+### HTTPS webhook
 
 `notifications.read` reports `channels.webhook` with `available`, `linked`, `enabled`,
 `url`, and `hasSecret`; it never returns the shared secret. Only configure if the
@@ -208,11 +239,16 @@ No test is sent by saving. Testing needs separate explicit consent:
 with `channel:"webhook"` for the other settings. Never echo a supplied secret.
 `NOTIFY_WEBHOOK_URL` rejects HTTP, credentials/fragments, or DNS resolving to any
 non-public address; `NOTIFY_WEBHOOK_DNS` asks the user to check DNS and retry.
-Availability requires the operator's webhook kill switch; never claim it is deployed.
+Require `channels.webhook.available:true` before setup. Do not publish a
+receiver URL containing a private path or query in reports. Use the in-app
+secret field rather than passing credentials in CLI arguments.
 
 Receivers get JSON `{eventId,alertName,symbol,price,time,text,url}` with
 `Idempotency-Key: eventId`. If configured, `X-TL-Signature` is `sha256=` followed by
 hex HMAC-SHA256 of the exact raw body bytes using the shared secret.
+For scheduled scans, read `screening.closedAt`, `timeframe`, `entered`,
+`exited`, `matches` and `paperFills` under `screening`. Do not invent a
+single price for a multi-stock digest. Verify signatures before processing.
 The receiver must deduplicate `eventId` before applying any side effects: a timeout
 can cause the same request to arrive again during the two bounded retries.
 This notification channel does not place or arm broker orders.
