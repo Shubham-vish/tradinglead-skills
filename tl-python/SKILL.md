@@ -24,6 +24,36 @@ and indicator commands. Strategy execution and result evidence belong to
 [tl-strategy-optimization](../tl-strategy-optimization/SKILL.md). This is not the
 implementation guide for changing TradingLead's Python runtime or simulator.
 
+## Browser-only learner handoff
+
+The CLI command workflow starts through Desktop. A learner using only the
+website instead uses the existing **Indicator Studio > Python** UI; do not ask
+them to run Desktop discovery commands as a prerequisite for browser authoring.
+
+1. Open the intended chart and wait for its candles. Open Studio's Python tab,
+   preserving any existing draft. Choose ordinary dictionary-returning
+   `calculate(bars, params)` source for a browser-compatible lesson, not a
+   template importing the Desktop-only `tradinglead` SDK.
+2. Open **Runtime** and inspect its detailed status, messages and package
+   availability. **Refresh runtime status** rechecks readiness; it is not an
+   installer. Browser feature, network/package-load or isolation failures are
+   blockers, not permission for unrestricted execution or another data feed.
+3. Review the editor's syntax diagnostics separately from runtime readiness.
+   Editing, an empty Problems list or saving does not establish successful
+   calculation. If the checker is unavailable, record that rather than a pass.
+4. Save deliberately when a library is available and inspect its confirmation;
+   sign-in may be required. Otherwise preserve a local copy without claiming a
+   cloud save. Review **Parameters** and any selected existing chart instance.
+5. Only when ready and authorized, use **Run on chart** (or the selected
+   instance's update action), then inspect **On chart**, runtime errors and
+   actual plotted values. A ready status alone is not execution evidence.
+
+If the UI says Desktop is required or Run remains disabled, inspect Runtime
+and the action's reason; never bypass the control. Keep the lesson at
+authoring/review until a supported runtime and successful normal run are
+verified. Do not promise browser execution from this guide or a source-code
+capability alone. Guided Practice Labs remain separate human-operated lessons.
+
 ## Runtime and data contract
 
 Check `executionReady` in the `pythonIndicators.capabilities` response and the
@@ -170,8 +200,13 @@ parameters for reproducible execution. To request the toolbar's guided **New**
 draft, send exactly `{"source":"","language":"python"}` with a retry key.
 It seeds guidance comments only, clears saved/update identity,
 and does not compile, execute or alter chart instances. Whitespace-only source is
-invalid. A manually emptied editor is not repopulated; Python draft retention
-lasts only while its editor stays mounted.
+invalid. A manually emptied editor is not repopulated. Python recovers its
+local draft after editor remount: exact source (including empty text), title,
+raw parameter text and execution mode are scoped to the account or guest on
+this browser/device. This is not a saved library revision or cross-device
+sync, and recovery does not execute or reapply the script. Practice Labs use
+their separate workspace and do not read/write this normal-account draft.
+If local storage reports a failure, copy the draft before closing.
 
 Opening source/New preserves dirty drafts and refuses `DRAFT_DIRTY` or `BUSY`;
 save/discard locally or wait rather than inventing a discard override. Cancelled

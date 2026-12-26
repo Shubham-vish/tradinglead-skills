@@ -258,7 +258,9 @@ It returns a NEW accepted run summary; poll that `runId`, or cancel that new ID.
 It reuses original frozen source/candles/history/context/costs/settings through
 the authoritative engine. It does not fetch fresh chart data, apply/show the
 result, overwrite baseline/source/library/drafts or remove other runs.
-All three occupied active slots means `SIMULATION_HISTORY_FULL`; preserve work
+When all retained active slots are occupied, rerun fails with
+`SIMULATION_HISTORY_FULL`; current source supports 20 retained runs, not 20
+simultaneous workers. Check the installed capacity and preserve work
 and ask for explicit storage cleanup rather than evicting. Stale revision or
 optimization identity, wrong selection, busy work and missing confirmation fail.
 Read current state after uncertain outcomes; do not double-submit with new keys.

@@ -121,6 +121,17 @@
         "cliApi": 1,
         "bridgeProtocol": 2
       }
+    },
+    {
+      "revision": 12,
+      "file": "bundle-12.json",
+      "sha256": "b392fab478666046b7035b2606bd1a8510f92ceb1958866774794ff8d66ccbaa",
+      "requires": {
+        "minDesktop": "0.1.17",
+        "maxDesktopExclusive": "0.2.0",
+        "cliApi": 1,
+        "bridgeProtocol": 2
+      }
     }
   ]
 }

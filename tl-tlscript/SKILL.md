@@ -147,8 +147,10 @@ source and inputs; dirty drafts are preserved.
   not write rollback: inspect state before retrying an uncertain mutation with
   the same key and identical parameters.
   Manually emptied text is never repopulated. Pine's explicit empty draft
-  survives local draft recovery; Python's draft is only
-  retained while its editor stays mounted.
+  survives local draft recovery. Python also recovers its account/guest-scoped
+  local draft after remount, including empty source and raw parameter text;
+  see [Python draft recovery](../tl-python/SKILL.md). Neither recovery is a
+  cloud save, cross-device sync or automatic script execution.
 
 Studio's **Problems** list combines source diagnostics and operation/storage
 feedback. Only real source locations navigate code or enter fix prompts;
