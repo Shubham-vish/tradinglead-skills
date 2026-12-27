@@ -1,6 +1,6 @@
 ---
 name: tl-backtesting
-description: Use TradingLead to run and inspect Python or TLScript-Pine strategy backtests, applied strategy state, saved runs, presets, comparisons and exports. Owns single-run execution and evidence, not simulator implementation, parameter optimization, manual paper orders or HTML reports.
+description: Use TradingLead to run and inspect Python or Pine Script strategy backtests, applied strategy state, saved runs, presets, comparisons and exports. Owns single-run execution and evidence, not simulator implementation, parameter optimization, manual paper orders or HTML reports.
 ---
 
 # Backtesting, saved setups and result evidence
@@ -23,6 +23,29 @@ exact fills, paths or position/protection badges. It remembers the label mode
 preview/Apply/Cancel and Reset styles do not reset arrow/path/level styles.
 The switch is account-local (`tradeLabels`), not a new cloud preference.
 
+On updated frontends, **Trade labels > Style > Placement** groups candle gap,
+label-to-arrow distance and label border visibility/colour/thickness. Both
+Compact and Extended arrow presets use detached left-aligned label boxes.
+**Trades > Style > Arrows** groups height, thickness, candle gap, head length
+and head angle. All controls work with both presets; selecting a preset resets
+only arrow geometry, preserving gaps, labels and colours. Arrows are one filled silhouette, not separate
+head/shaft drawings. Head length fits inside the total height. These app-owned
+arrows appear in Desktop screenshots, not native canvas-only chart exports;
+unmapped hosts retain a native fallback with fixed head geometry. Head and
+border preferences remain account-local for older shared-layout compatibility.
+All these edits preview until Apply and Cancel discards unsaved changes.
+
+Newer frontends also expose **Trade Highlight** in Trades style settings:
+hover a visible arrow, label, fill or path for one shared details card and
+entry-to-exit region; click/tap to pin and Escape to dismiss. The trade table
+can preview trades already in the chart projection. Same-marker navigation
+keeps exit legs separate. Boundary thickness/style and region opacity use the
+same appearance preview/Apply/discard transaction. Open trades end at the last
+captured candle, and their SL/TP risk shading remains independent. This is an
+app-owned visual, not a separate script indicator or saved user drawing.
+Discover `capabilities.chartOptions.drawing` before using these options;
+local source support does not establish installed or deployed availability.
+
 Guided synthetic Practice Labs are intentionally human-operated and have no AI
 lesson commands. They are not normal-account backtests or
 `backtesting.practice` paper sessions; never guess a training scope or redirect
@@ -35,7 +58,7 @@ runtime readiness. Pine strategy source must follow the discovered backtest
 contract, not indicator-only validation.
 
 **Does not own:** Parameter experiments
-([tl-strategy-optimization](../tl-strategy-optimization/SKILL.md)), paper orders
+([tl-backtesting-optimization](../tl-backtesting-optimization/SKILL.md)), paper orders
 ([tl-paper-trading](../tl-paper-trading/SKILL.md)), HTML reports
 ([tl-research](../tl-research/SKILL.md)), or changes to TradingLead's engine.
 
@@ -60,7 +83,7 @@ contract, not indicator-only validation.
    integer slippage ticks, pyramiding and long/short margin. Omit overrides to
    preserve declaration defaults. Generic Python config is rejected for Pine.
    Pine parameter experiments on a completed frozen run belong to
-   [tl-strategy-optimization](../tl-strategy-optimization/SKILL.md), including preview,
+   [tl-backtesting-optimization](../tl-backtesting-optimization/SKILL.md), including preview,
    explicit measurement and confirmed selected-parameter rerun. Do not invent
    grid fields on `run` or assume TradingView equivalence.
 4. The returned run can be `preparing`. Poll `backtesting.get` until a terminal
@@ -256,6 +279,9 @@ Legacy `pine-direction-resimulation-legacy` runs must be rerun first.
 
 - `show` can restore a run's feed/symbol/interval and optionally focus a
   `tradeId`; this is an intentional chart navigation.
+  The selected backtest's **Show on chart** toolbar button uses this same
+  command, even after removing its strategy. It displays the recorded result;
+  it does not reapply the strategy or run a new backtest.
 - `getChartOptions` / `setChartOptions` control marker/label/connection/risk
   visibility, styles and future-run date selection without rerunning Python.
   Read `options` (saved), `effectiveOptions` (including preview), and `preview`
@@ -338,7 +364,7 @@ These describe current source contracts, not proof that an older packaged app
 has them. Rediscover the addressed tab's capabilities before sending new fields.
 
 For Python or Pine sweep/holdout/walk-forward use
-[tl-strategy-optimization](../tl-strategy-optimization/SKILL.md); for replay and forward
+[tl-backtesting-optimization](../tl-backtesting-optimization/SKILL.md); for replay and forward
 paper use [tl-paper-trading](../tl-paper-trading/SKILL.md). Publish a saved HTML
 explanation through [tl-research](../tl-research/SKILL.md), not a new backtest.
 

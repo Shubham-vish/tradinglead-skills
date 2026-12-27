@@ -1,5 +1,15 @@
 # TradingLead skills distribution
 
+## Pending: Pine Script and workflow naming
+
+Source now uses `tl-indicators`, `tl-pine` and
+`tl-backtesting-optimization`, with compatibility routers for the old skill
+names. UI text uses Pine Script; language IDs and command names stay unchanged.
+Bundle revision 13 is prepared locally, not published. Existing immutable
+bundles are retained. Installed app-managed loaders keep their released
+names until an authorized compatible bundle release; the frontend also
+requires its normal deployment. No commit, push or deployment is implied.
+
 ## Pending: scheduled Scanner review (2026-12-26 IST)
 
 Source only. The command snapshot and `tl-screening` reference describe

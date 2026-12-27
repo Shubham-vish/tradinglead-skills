@@ -1,7 +1,7 @@
 version: 1
 suite:
   id: indicators
-  name: TLScript-Pine Studio validate, apply and remove
+  name: Pine Script Studio validate, apply and remove
   description: Compiles a tiny Pine indicator, rejects broken and strategy source on the indicator surface, applies headlessly to the active chart, verifies it, and removes exactly that instance. Never saves to the user's source library.
   requires:
     grants: ["allowAgentIndicators"]

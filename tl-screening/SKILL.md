@@ -1,6 +1,6 @@
 ---
 name: tl-screening
-description: Operate the unified TradingLead Scanner (Scan sidebar), original strategies, custom conditions and SQL; inspect/filter/sort/select the real results grid, refine stocks into another scan, reopen Scanned History, reuse saved screener rules and hand results to Chart Grid or a cloud watchlist. Also routes legacy jobs and local broker TLScript-Pine indicator scans. Watchlist management itself belongs to tl-markets.
+description: Operate the unified TradingLead Scanner (Scan sidebar), original strategies, custom conditions and SQL; inspect/filter/sort/select the real results grid, refine stocks into another scan, reopen Scanned History, reuse saved screener rules and hand results to Chart Grid or a cloud watchlist. Also routes legacy jobs and local broker Pine Script indicator scans. Watchlist management itself belongs to tl-markets.
 ---
 
 # Screening (Scan sidebar)
@@ -22,7 +22,7 @@ of automatically starting another chargeable run.
 | --- | --- | --- |
 | Unified visible Scanner: presets, original strategies, custom rules, SQL | `screening.getState`, `screening.catalog`, `screening.listUniverses` | `screening.configure`, `screening.run`, `screening.getResults` |
 | Existing separate backend strategy jobs (not the visible Scanner) | `screener.listCapabilities`, `universe.list` | `screener.run` |
-| Local provider candles + bounded TLScript-Pine indicator | `providerScreener.listCapabilities`, `feeds.list` | `providerScreener.run` |
+| Local provider candles + bounded Pine Script indicator | `providerScreener.listCapabilities`, `feeds.list` | `providerScreener.run` |
 
 For one ticker across historical weekdays/time windows, use
 [tl-patterns](../tl-patterns/SKILL.md), not a Scanner SQL
@@ -295,9 +295,9 @@ original strategies in the visible comparison workflow.
 ### Provider scan
 
 Discover supported providers/intervals and supply 1-50 explicit canonical
-tickers, the provider, TLScript-Pine **indicator** source, interval and a
+tickers, the provider, Pine Script **indicator** source, interval and a
 supported condition.
-Read [tl-tlscript](../tl-tlscript/SKILL.md) before authoring. Bars are bounded
+Read [tl-pine](../tl-pine/SKILL.md) before authoring. Bars are bounded
 to 2-1000. The newest candle is conservatively excluded; broker requests
 consume quota. Secondary-data requests and Pine strategies are not supported
 on this scan surface. Poll `providerScreener.getResults`.

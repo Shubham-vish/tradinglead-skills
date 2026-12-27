@@ -255,7 +255,7 @@ not prove data freshness. Do not repeat it in loops; the payload is large.
 ```
 
 Built-in TradingView studies are not Pine source programs; custom TLScript and
-Python indicators belong to [tl-tlscript](../tl-tlscript/SKILL.md) and
+Python indicators belong to [tl-pine](../tl-pine/SKILL.md) and
 [tl-python](../tl-python/SKILL.md). Recipes: [workflows.md](workflows.md).
 
 ## Drawings, layouts and Chart Grid (summary)

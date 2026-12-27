@@ -2285,7 +2285,7 @@
     },
     {
       "type": "backtesting.applyStrategy",
-      "description": "Apply a Python or TLScript-Pine strategy to the chart like an indicator and immediately run it. Only one strategy applies at a time: every apply (edited source, new inputs/parameters or a different script) replaces the applied one in place, cancels any in-flight run of the old version and reruns, keeping the auto-rerun choice. It reruns on chart symbol/timeframe change (newest run wins). The Backtesting panel shows the latest live run; the previous result stays dimmed until the rerun settles.",
+      "description": "Apply a Python or Pine Script strategy to the chart like an indicator and immediately run it. Only one strategy applies at a time: every apply (edited source, new inputs/parameters or a different script) replaces the applied one in place, cancels any in-flight run of the old version and reruns, keeping the auto-rerun choice. It reruns on chart symbol/timeframe change (newest run wins). The Backtesting panel shows the latest live run; the previous result stays dimmed until the rerun settles.",
       "mutates": true,
       "permission": "indicators",
       "params": {
@@ -3875,7 +3875,7 @@
     },
     {
       "type": "providerScreener.listCapabilities",
-      "description": "Discover bounded Desktop broker-candle screening, available providers, TLScript-Pine runtime requirements and closed-bar policy. Separate from SQL-backed screeners.",
+      "description": "Discover bounded Desktop broker-candle screening, available providers, Pine Script runtime requirements and closed-bar policy. Separate from SQL-backed screeners.",
       "mutates": false,
       "params": {},
       "effects": [
@@ -4002,7 +4002,7 @@
     },
     {
       "type": "indicators.listCapabilities",
-      "description": "Discover TLScript-Pine: the supported Pine indicator runtime, input contract, bounds and example. Not TradingView runtime equivalence or the retired limited TLScript language. Pine strategy backtesting lives under the backtesting.* commands, not this indicator surface.",
+      "description": "Discover Pine Script: the supported Pine indicator runtime, input contract, bounds and example. Not TradingView runtime equivalence or the retired limited TLScript language. Pine strategy backtesting lives under the backtesting.* commands, not this indicator surface.",
       "mutates": false,
       "params": {},
       "effects": [
@@ -4052,7 +4052,7 @@
     },
     {
       "type": "indicators.validate",
-      "description": "Compile TLScript-Pine indicators or strategies in the isolated Pine worker without saving or applying. Returns kind and input metadata or source diagnostics, not calculation correctness. Strategies execute through backtesting commands only.",
+      "description": "Compile Pine Script indicators or strategies in the isolated Pine worker without saving or applying. Returns kind and input metadata or source diagnostics, not calculation correctness. Strategies execute through backtesting commands only.",
       "mutates": false,
       "params": {
         "source": "Nonempty Pine indicator or strategy source; no fixed character cap. Execution and transport limits still apply.",
@@ -4128,7 +4128,7 @@
     },
     {
       "type": "indicators.get",
-      "description": "Read current saved TLScript-Pine source and inputs after refreshing this account's library. Offline reads use the retained device cache; this command addresses the current local revision only.",
+      "description": "Read current saved Pine Script source and inputs after refreshing this account's library. Offline reads use the retained device cache; this command addresses the current local revision only.",
       "mutates": false,
       "params": {
         "id": "Saved Pine indicator ID.",
@@ -4140,7 +4140,7 @@
     },
     {
       "type": "indicators.save",
-      "description": "Compile and save TLScript-Pine indicator or strategy source and inputs to this account with a device cache. Cloud persistence is confirmed separately; conflicts/offline retain local source. Updating requires the current local revision. Requires indicator grant and retry key; never updates chart instances or runs a strategy. External AI calls show the result in Studio by default. Inspect data.studio: presentation errors do not undo the completed operation.",
+      "description": "Compile and save Pine Script indicator or strategy source and inputs to this account with a device cache. Cloud persistence is confirmed separately; conflicts/offline retain local source. Updating requires the current local revision. Requires indicator grant and retry key; never updates chart instances or runs a strategy. External AI calls show the result in Studio by default. Inspect data.studio: presentation errors do not undo the completed operation.",
       "mutates": true,
       "permission": "indicators",
       "params": {
@@ -4173,7 +4173,7 @@
     },
     {
       "type": "indicators.applied",
-      "description": "Inspect this tab's Pine chart readiness and applied TLScript-Pine snapshots without source payloads. Does not fetch candles or certify data freshness.",
+      "description": "Inspect this tab's Pine chart readiness and applied Pine Script snapshots without source payloads. Does not fetch candles or certify data freshness.",
       "mutates": false,
       "params": {},
       "effects": [
@@ -4193,7 +4193,7 @@
     },
     {
       "type": "indicators.apply",
-      "description": "Add TLScript-Pine to the ready chart. Supply source OR saved id. Saved input values are used unless explicitly overridden. Requires local indicator grant and retry key; no feed fallback. External AI calls show the result in Studio by default. Inspect data.studio: presentation errors do not undo the completed operation.",
+      "description": "Add Pine Script to the ready chart. Supply source OR saved id. Saved input values are used unless explicitly overridden. Requires local indicator grant and retry key; no feed fallback. External AI calls show the result in Studio by default. Inspect data.studio: presentation errors do not undo the completed operation.",
       "mutates": true,
       "permission": "indicators",
       "params": {
@@ -4235,7 +4235,7 @@
     },
     {
       "type": "indicators.remove",
-      "description": "Remove one applied TLScript-Pine instance and its applied-layout entry, not a built-in study or saved library source.",
+      "description": "Remove one applied Pine Script instance and its applied-layout entry, not a built-in study or saved library source.",
       "mutates": true,
       "permission": "indicators",
       "params": {
@@ -4248,7 +4248,7 @@
     },
     {
       "type": "indicators.setVisibility",
-      "description": "Show/hide an owned TLScript-Pine instance without executing or deleting source.",
+      "description": "Show/hide an owned Pine Script instance without executing or deleting source.",
       "mutates": true,
       "permission": "indicators",
       "params": {
@@ -4262,7 +4262,7 @@
     },
     {
       "type": "indicators.showSettings",
-      "description": "Open named TLScript-Pine Style settings. Style changes do not execute the script.",
+      "description": "Open named Pine Script Style settings. Style changes do not execute the script.",
       "mutates": true,
       "permission": "indicators",
       "params": {
@@ -4276,7 +4276,7 @@
     },
     {
       "type": "indicators.showInputs",
-      "description": "Open named TLScript-Pine calculation inputs. Only explicit Apply & recalculate runs the script; opening does not run or save source.",
+      "description": "Open named Pine Script calculation inputs. Only explicit Apply & recalculate runs the script; opening does not run or save source.",
       "mutates": true,
       "permission": "indicators",
       "params": {

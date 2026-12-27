@@ -15,13 +15,16 @@ desktop automation.
 | Analysis | [tl-screening](tl-screening/SKILL.md) | Unified Scanner, original strategies/SQL, grid analysis and refinement, Scanned History, saved rules, provider scans, Grid/watchlist handoff |
 | Analysis | [tl-patterns](tl-patterns/SKILL.md) | Historical weekday/IST-window studies, coverage, filtered statistics and dated occurrence navigation |
 | Analysis | [tl-research](tl-research/SKILL.md) | Saved HTML research pages in the right sidebar |
-| Authoring | [tl-tlscript](tl-tlscript/SKILL.md) | TLScript-Pine indicator authoring, isolated validation, current saved revisions and named chart settings |
+| Authoring | [tl-indicators](tl-indicators/SKILL.md) | Plan indicator behavior and visuals; choose native studies, Pine Script or Python; verify the intended chart |
+| Authoring | [tl-pine](tl-pine/SKILL.md) | Pine Script indicator authoring, isolated validation, current saved revisions and named chart settings |
 | Authoring | [tl-python](tl-python/SKILL.md) | Isolated Python authoring, syntax validation, source history and named chart settings |
 | Strategy | [tl-backtesting](tl-backtesting/SKILL.md) | Python/Pine strategy backtests, applied strategies, saved runs, presets and chart overlays |
-| Strategy | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Strategy Optimizer: parameter sweeps, holdout, walk-forward and detailed offline HTML reports |
+| Strategy | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Strategy Optimizer: parameter sweeps, holdout, walk-forward and detailed offline HTML reports |
 | Strategy | [tl-paper-trading](tl-paper-trading/SKILL.md) | Direct replay-to-trade practice, backtest-derived replay, forward paper and simulated orders |
 | Portfolio | [tl-portfolio](tl-portfolio/SKILL.md) | Real broker accounts (Fyers, Zerodha Kite): holdings, positions, orders, trades, funds, user-confirmed Kite/Fyers cancel/modify/exit/SL/target and new orders, direct Paper (live market) trading, sign-in and chart overlay |
-| Strategy | [tl-strategy-research](tl-strategy-research/SKILL.md) | Deprecated compatibility router to tl-strategy-optimization (no procedure ownership) |
+| Compatibility | [tl-tlscript](tl-tlscript/SKILL.md) | Deprecated router to tl-pine (no procedure ownership) |
+| Compatibility | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Deprecated router to tl-backtesting-optimization (no procedure ownership) |
+| Compatibility | [tl-strategy-research](tl-strategy-research/SKILL.md) | Deprecated router to tl-backtesting-optimization (no procedure ownership) |
 | Journal | [tl-journal](tl-journal/SKILL.md) | Trade/day/week/month/compass reviews; CRUD for imports, risk plans, playbooks, attachments and saved session evidence; paged trade reads and per-currency reports |
 | Quality | [tl-testing](tl-testing/SKILL.md) | Agent-run testing of TradingLead Desktop: YAML suites of real bridge commands with response/state/visual assertions, isolation and cleanup, reporting, plus the local unit-test commands (owns no commands) |
 
@@ -47,9 +50,9 @@ outcome. Load a companion only when that part of the task is needed.
 | Server alerts that run with the app closed, or alerts on Telegram/WhatsApp/push | `tl-alerts` | Activation and browser-push subscribe stay in-app with the user |
 | Screen many stocks | `tl-screening` | `tl-research` to report existing results without rerunning |
 | Review one ticker's historical weekday/time windows | `tl-patterns` | `tl-charts` for requested feed/chart changes; `tl-research` to report existing results |
-| Write or revise a chart indicator | `tl-tlscript` or `tl-python` | `tl-charts` for chart/feed work |
-| Run or explain a Python/Pine strategy backtest | `tl-backtesting` | `tl-python` for Python source/SDK authoring; `tl-tlscript` for Pine language-support discovery, not strategy execution |
-| Sweep parameters or evaluate holdout/walk-forward | `tl-strategy-optimization` | `tl-backtesting` to create/restore the prerequisite completed run |
+| Plan or create a chart indicator | `tl-indicators` | `tl-pine` or `tl-python` for source; `tl-charts` for native studies and chart/feed work |
+| Run or explain a Python/Pine strategy backtest | `tl-backtesting` | `tl-python` for Python source/SDK authoring; `tl-pine` for Pine language-support discovery, not strategy execution |
+| Sweep parameters or evaluate holdout/walk-forward | `tl-backtesting-optimization` | `tl-backtesting` to create/restore the prerequisite completed run |
 | Trade a replay cursor or manage forward paper | `tl-paper-trading` | `tl-backtesting` for a backtest-derived branch or saved-run management; direct practice needs no strategy run |
 | Read real holdings/positions/orders/funds; propose Kite/Fyers cancel/modify/exit/new orders for the user to confirm; trade the Paper (live market) account | `tl-portfolio` | `tl-paper-trading` for replay/backtest practice and forward paper |
 | Publish an HTML explanation of existing results | `tl-research` | The result's workflow owner for evidence; reporting does not rerun or optimize a strategy |
@@ -62,6 +65,25 @@ backtest is not out-of-sample evidence or real-broker execution. Python and Pine
 do not have identical feature coverage: discover the requested workflow and
 language before promising support. Repository maintenance is not required to
 use an already-supported command.
+
+### Naming and compatibility
+
+The UI calls the supported language **Pine Script**; `tl-pine` is its
+authoring skill. `tl-tlscript` remains a compatibility router, not a second
+language. The separate retired TLScript expression engine is not Pine Script.
+Language ID `pine`, `indicators.*` commands, saved source and instance identity
+are unchanged.
+
+`tl-backtesting` owns single runs and `tl-backtesting-optimization` owns
+parameter experiments. The app still calls its control **Strategy Optimizer**
+or **Optimize**, using the same `backtesting.optimize*` commands. Both older
+optimization skill names redirect to the canonical guide.
+
+`tl-paper-trading` stays separate: replay and forward practice can run without
+a backtest. Broker-connected accounts and the Paper (live market) account
+remain with `tl-portfolio`. Testing remains `tl-testing`.
+Existing app-managed installations receive new names through a compatible
+released bundle; editing this checkout does not update installed loaders.
 
 ## Install and discover
 
@@ -147,9 +169,9 @@ The current snapshot has **280 frontend descriptors** (221 canonical commands
 plus 59 compatibility aliases) and 67 native Desktop controls, about 205 KiB of
 catalog JSON. Owned descriptors per skill, including aliases: tl-desktop 12,
 tl-charts 32, tl-markets 20, tl-alerts 10, tl-screening 27, tl-patterns 11,
-tl-research 7, tl-tlscript 24, tl-python 16, tl-backtesting 60,
-tl-strategy-optimization 22, tl-paper-trading 32, tl-portfolio 7,
-tl-strategy-research 0
+tl-research 7, tl-pine 24, tl-python 16, tl-backtesting 60,
+tl-backtesting-optimization 22, tl-paper-trading 32, tl-portfolio 7,
+tl-indicators, tl-tlscript, tl-strategy-optimization and tl-strategy-research 0
 (the backtesting, optimization and paper totals include `simulation.*` and
 legacy optimization aliases). Exact ownership is generated in
 [COMMANDS.md](COMMANDS.md).
@@ -190,7 +212,7 @@ read-only suites, and references to undefined earlier steps.
 
 | Surface | Current agent support |
 | --- | --- |
-| TLScript-Pine/Python source libraries and applied studies | Pine current revision only; Python retained source history; isolated syntax/compile validation and named appearance read/write |
+| Pine Script/Python source libraries and applied studies | Pine current revision only; Python retained source history; isolated syntax/compile validation and named appearance read/write |
 | Typed calculation inputs | Open the dialog with `showInputs`; user Apply is explicit. Programmatic parameter changes use apply/update. |
 | Indicator named appearance | Both namespaces support stable instance IDs or primary entity IDs, current/default snapshots and stale-protected style/visibility resets. No generic setter for arbitrary TradingView studies. |
 | Pine `strategy()` | `backtesting.run` with `language:"pine"`; vectorized only, rejected on indicator/scanner surfaces, no live orders |

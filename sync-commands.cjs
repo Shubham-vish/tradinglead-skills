@@ -4,7 +4,8 @@ const { execFileSync } = require("node:child_process");
 
 const skillNames = [
 	"tl-desktop", "tl-charts", "tl-markets", "tl-alerts", "tl-screening", "tl-patterns", "tl-research",
-	"tl-tlscript", "tl-python", "tl-backtesting", "tl-strategy-optimization", "tl-strategy-research", "tl-paper-trading",
+	"tl-indicators", "tl-pine", "tl-python", "tl-backtesting", "tl-backtesting-optimization", "tl-paper-trading",
+	"tl-tlscript", "tl-strategy-optimization", "tl-strategy-research",
 	"tl-portfolio", "tl-journal", "tl-testing",
 ];
 const MAX_CATALOG_ENTRIES = 256;
@@ -21,7 +22,7 @@ const canonicalType = type => {
 function ownerFor(type) {
 	const canonical = type.replace(/^simulation\./, "backtesting.");
 	const [family, action] = canonical.split(".");
-	if (family === "backtesting") return optimization.has(action) ? "tl-strategy-optimization" : paper.has(action) ? "tl-paper-trading" : "tl-backtesting";
+	if (family === "backtesting") return optimization.has(action) ? "tl-backtesting-optimization" : paper.has(action) ? "tl-paper-trading" : "tl-backtesting";
 	const owner = {
 		chat: "tl-desktop", technicals: "tl-markets",
 		account: "tl-desktop", workspace: "tl-desktop", ui: "tl-desktop", demo: "tl-desktop", replay: "tl-desktop", chart: "tl-charts", studies: "tl-charts", drawingTemplates: "tl-charts", studyTemplates: "tl-charts",
@@ -29,7 +30,7 @@ function ownerFor(type) {
 		watchlists: "tl-markets", symbol: "tl-markets", peers: "tl-markets", indices: "tl-markets",
 		heatmap: "tl-markets", intelligence: "tl-markets", futures: "tl-markets", universe: "tl-markets",
 		marketData: "tl-markets", news: "tl-markets", alerts: "tl-alerts", execution: "tl-alerts", notifications: "tl-alerts", brokers: "tl-portfolio", patterns: "tl-patterns",
-		indicators: "tl-tlscript", pythonIndicators: "tl-python", screener: "tl-screening", providerScreener: "tl-screening",
+		indicators: "tl-pine", pythonIndicators: "tl-python", screener: "tl-screening", providerScreener: "tl-screening",
 		screening: "tl-screening", research: "tl-research", journal: "tl-journal",
 	}[family];
 	if (!owner) throw new Error(`No skill owns command ${type}; update the skill routing before refreshing.`);
@@ -102,8 +103,17 @@ function references(catalog) {
 		"Non-mutating in the catalog does not mean cost-free or invisible: scans, navigation, reloads and live-feed requests can still have effects.", "",
 	].join("\n"));
 	for (const skill of skillNames) {
-		if (skill === "tl-strategy-research") {
-			output.set(`${skill}/commands.md`, "# Deprecated command reference\n\nSee [tl-strategy-optimization](../tl-strategy-optimization/commands.md) for canonical Optimize commands and compatibility aliases. This router owns no commands.\n");
+		const redirect = {
+			"tl-tlscript": "tl-pine",
+			"tl-strategy-optimization": "tl-backtesting-optimization",
+			"tl-strategy-research": "tl-backtesting-optimization",
+		}[skill];
+		if (redirect) {
+			output.set(`${skill}/commands.md`, `# Deprecated command reference\n\nSee [${redirect}](../${redirect}/commands.md) for the canonical command reference and compatibility aliases. This router owns no commands.\n`);
+			continue;
+		}
+		if (skill === "tl-indicators") {
+			output.set(`${skill}/commands.md`, "# Indicator workflow command routes\n\nThis planning skill owns no commands. Use [tl-pine](../tl-pine/commands.md) for Pine Script and shared Studio/library controls, [tl-python](../tl-python/commands.md) for Python, and [tl-charts](../tl-charts/commands.md) for native studies. Discover live availability through [tl-desktop](../tl-desktop/SKILL.md).\n");
 			continue;
 		}
 		if (skill === "tl-testing") {

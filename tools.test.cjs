@@ -23,7 +23,7 @@ test("snapshot commands, generated references, examples and skill links are mapp
 	assert.equal(result.skills, skillNames.length);
 	assert.ok(result.canonicalCommands > 0);
 	assert.ok(result.examples >= 3);
-	assert.equal(ownerFor("simulation.research"), "tl-strategy-optimization");
+	assert.equal(ownerFor("simulation.research"), "tl-backtesting-optimization");
 	assert.equal(ownerFor("backtesting.forward"), "tl-paper-trading");
 	assert.equal(ownerFor("backtesting.back"), "tl-paper-trading");
 	assert.equal(ownerFor("research.create"), "tl-research");
@@ -39,7 +39,7 @@ test("snapshot commands, generated references, examples and skill links are mapp
 		assert.ok(!generated.get("tl-charts/commands.md").includes(`## \`${command.type}\``));
 	}
 	const withoutGrants = { ...catalog, commands: catalog.commands.map(({ permission, ...command }) => command) };
-	const research = references(withoutGrants).get("tl-strategy-optimization/commands.md");
+	const research = references(withoutGrants).get("tl-backtesting-optimization/commands.md");
 	assert.match(research, /Do not infer grant permissions/);
 	assert.doesNotMatch(research, /External permission:.*cloud watchlist/);
 });
@@ -48,20 +48,44 @@ test("optimizer commands and aliases belong exactly to strategy optimization", (
 	const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "command-catalog.json"), "utf8"));
 	const generated = references(catalog);
 	for (const action of ["optimize", "optimizePreview", "optimizeMeasure", "optimizeRerun"]) {
-		assert.equal(ownerFor(`backtesting.${action}`), "tl-strategy-optimization");
-		for (const prefix of ["backtesting", "simulation"]) assert.equal(ownerFor(`${prefix}.${action.replace("optimize", "research")}`), "tl-strategy-optimization");
-		assert.ok(generated.get("tl-strategy-optimization/commands.md").includes(`## \`backtesting.${action}\``));
+		assert.equal(ownerFor(`backtesting.${action}`), "tl-backtesting-optimization");
+		for (const prefix of ["backtesting", "simulation"]) assert.equal(ownerFor(`${prefix}.${action.replace("optimize", "research")}`), "tl-backtesting-optimization");
+		assert.ok(generated.get("tl-backtesting-optimization/commands.md").includes(`## \`backtesting.${action}\``));
 		assert.ok(!generated.get("tl-backtesting/commands.md").includes(`## \`backtesting.${action}\``));
-		assert.ok(generated.get("tl-strategy-optimization/commands.md").includes(`\`backtesting.${action.replace("optimize", "research")}\``));
-		assert.ok(!generated.get("tl-strategy-optimization/commands.md").includes(`## \`backtesting.${action.replace("optimize", "research")}\``));
+		assert.ok(generated.get("tl-backtesting-optimization/commands.md").includes(`\`backtesting.${action.replace("optimize", "research")}\``));
+		assert.ok(!generated.get("tl-backtesting-optimization/commands.md").includes(`## \`backtesting.${action.replace("optimize", "research")}\``));
 	}
 	assert.match(generated.get("tl-strategy-research/commands.md"), /owns no commands/);
 	assert.doesNotMatch(generated.get("tl-strategy-research/commands.md"), /## `backtesting\./);
 	const shim = fs.readFileSync(path.join(__dirname, "tl-strategy-research", "SKILL.md"), "utf8");
 	assert.match(shim, /Deprecated/);
-	assert.match(shim, /\.\.\/tl-strategy-optimization\/SKILL\.md/);
+	assert.match(shim, /\.\.\/tl-backtesting-optimization\/SKILL\.md/);
 	assert.ok(shim.length < 1500);
 	assert.equal(ownerFor("backtesting.researchPreviewExtra"), "tl-backtesting");
+});
+
+test("renamed skills retain lightweight routers without duplicate command ownership", () => {
+	const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "command-catalog.json"), "utf8"));
+	const generated = references(catalog);
+	for (const [oldName, target] of [
+		["tl-tlscript", "tl-pine"],
+		["tl-strategy-optimization", "tl-backtesting-optimization"],
+		["tl-strategy-research", "tl-backtesting-optimization"],
+	]) {
+		const guide = fs.readFileSync(path.join(__dirname, oldName, "SKILL.md"), "utf8");
+		assert.ok(guide.includes(`name: ${oldName}\n`));
+		assert.ok(guide.includes(`../${target}/SKILL.md`));
+		assert.ok(guide.length < 1500);
+		assert.ok(generated.get(`${oldName}/commands.md`).includes(`../${target}/commands.md`));
+		assert.doesNotMatch(generated.get(`${oldName}/commands.md`), /## `/);
+		assert.ok(catalog.commands.every(command => ownerFor(command.type) !== oldName));
+	}
+	assert.equal(ownerFor("indicators.validate"), "tl-pine");
+	assert.equal(ownerFor("pythonIndicators.validate"), "tl-python");
+	assert.equal(ownerFor("backtesting.run"), "tl-backtesting");
+	assert.equal(ownerFor("backtesting.practice"), "tl-paper-trading");
+	assert.match(generated.get("tl-indicators/commands.md"), /owns no commands/);
+	assert.ok(catalog.commands.every(command => ownerFor(command.type) !== "tl-indicators"));
 });
 
 test("native input and recording discovery refreshes references without allowing arbitrary controls", () => {
@@ -241,11 +265,11 @@ test("expanded source catalogs retain compact-only commands while enforcing cano
 	assert.throws(() => validateCatalog({ ...catalog, commands: [...catalog.commands, { ...commands[0], type: "backtesting.extra" }] }), /oversized/);
 	assert.throws(() => validateCatalog({ ...catalog, commands: [...commands, { ...alias, type: "simulation.missing" }] }), /Orphan alias/);
 	for (const action of ["optimizeResume", "optimizeChecks", "optimizeValidateSymbols"]) {
-		assert.equal(ownerFor(`backtesting.${action}`), "tl-strategy-optimization");
+		assert.equal(ownerFor(`backtesting.${action}`), "tl-backtesting-optimization");
 	}
 	for (const action of ["paperPreflight", "paperParity"]) assert.equal(ownerFor(`backtesting.${action}`), "tl-paper-trading");
 	const compact = { ...commands[0], type: "backtesting.optimizeResume", requiresCompactCatalog: true };
-	assert.match(references({ version: 1, commands: [compact], desktopActions: [] }).get("tl-strategy-optimization/commands.md"), /catalog\.aliases/);
+	assert.match(references({ version: 1, commands: [compact], desktopActions: [] }).get("tl-backtesting-optimization/commands.md"), /catalog\.aliases/);
 });
 
 test("installer is idempotent and verifies links without replacing existing skills", () => {

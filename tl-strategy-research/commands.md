@@ -1,3 +1,3 @@
 # Deprecated command reference
 
-See [tl-strategy-optimization](../tl-strategy-optimization/commands.md) for canonical Optimize commands and compatibility aliases. This router owns no commands.
+See [tl-backtesting-optimization](../tl-backtesting-optimization/commands.md) for the canonical command reference and compatibility aliases. This router owns no commands.

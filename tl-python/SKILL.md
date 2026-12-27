@@ -5,6 +5,10 @@ description: Author and manage isolated TradingLead Python indicators and strate
 
 # TradingLead Python authoring and indicators
 
+For indicator design and language selection, start with
+[tl-indicators](../tl-indicators/SKILL.md); Pine Script source belongs to
+[tl-pine](../tl-pine/SKILL.md).
+
 Start with [tl-desktop](../tl-desktop/SKILL.md). Read
 `pythonIndicators.capabilities` before execution; exact commands are in
 [commands.md](commands.md).
@@ -21,7 +25,7 @@ Installed Desktop 0.1.7 still replaces top-level `PYTHON_*` messages with
 **Owns:** Writing/revising Python source and using the existing source-library
 and indicator commands. Strategy execution and result evidence belong to
 [tl-backtesting](../tl-backtesting/SKILL.md); parameter experiments belong to
-[tl-strategy-optimization](../tl-strategy-optimization/SKILL.md). This is not the
+[tl-backtesting-optimization](../tl-backtesting-optimization/SKILL.md). This is not the
 implementation guide for changing TradingLead's Python runtime or simulator.
 
 ## Browser-only learner handoff
@@ -140,7 +144,7 @@ Typed `# @input` JSON comments support `int`, `float`, `bool`, `string`, `enum`,
 title/group/description/min/max/step/options. Keep domain validation in
 Python too. Read the runtime's current parameter limits before use. Validated finite JSON
 parameters may include nested objects and arrays; `_simulation` is reserved.
-The sweep grid in [tl-strategy-optimization](../tl-strategy-optimization/SKILL.md)
+The sweep grid in [tl-backtesting-optimization](../tl-backtesting-optimization/SKILL.md)
 still requires flat parameter keys and bounded candidates.
 
 Optional `# @data` JSON comments declare same-provider secondary datasets; for

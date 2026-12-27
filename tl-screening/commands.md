@@ -297,7 +297,7 @@ Effects: **write**. These are possible consequences, not permissions. Writes run
 
 ## `providerScreener.listCapabilities`
 
-Discover bounded Desktop broker-candle screening, available providers, TLScript-Pine runtime requirements and closed-bar policy. Separate from SQL-backed screeners.
+Discover bounded Desktop broker-candle screening, available providers, Pine Script runtime requirements and closed-bar policy. Separate from SQL-backed screeners.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.

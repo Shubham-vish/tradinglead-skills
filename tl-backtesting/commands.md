@@ -407,7 +407,7 @@ Compatibility alias: `simulation.delete`. Same validation, grants, cancellation,
 
 ## `backtesting.applyStrategy`
 
-Apply a Python or TLScript-Pine strategy to the chart like an indicator and immediately run it. Only one strategy applies at a time: every apply (edited source, new inputs/parameters or a different script) replaces the applied one in place, cancels any in-flight run of the old version and reruns, keeping the auto-rerun choice. It reruns on chart symbol/timeframe change (newest run wins). The Backtesting panel shows the latest live run; the previous result stays dimmed until the rerun settles.
+Apply a Python or Pine Script strategy to the chart like an indicator and immediately run it. Only one strategy applies at a time: every apply (edited source, new inputs/parameters or a different script) replaces the applied one in place, cancels any in-flight run of the old version and reruns, keeping the auto-rerun choice. It reruns on chart symbol/timeframe change (newest run wins). The Backtesting panel shows the latest live run; the previous result stays dimmed until the rerun settles.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **quota, code, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.

@@ -140,14 +140,14 @@ Read each skill's workflow and rediscover live capabilities before execution.
 | `backtesting.libraryExport` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `backtesting.libraryImport` | [tl-backtesting](tl-backtesting/SKILL.md) | Required | write |
 | `backtesting.compare` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `backtesting.research` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
+| `backtesting.research` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
 | `backtesting.getChartOptions` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `backtesting.setChartOptions` | [tl-backtesting](tl-backtesting/SKILL.md) | Required | write |
 | `backtesting.run` | [tl-backtesting](tl-backtesting/SKILL.md) | Required | quota, code, network, write |
 | `backtesting.get` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `backtesting.export` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `backtesting.optimizeReport` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
-| `backtesting.optimizeReportGet` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Not required (parameterized writes still require it) | none |
+| `backtesting.optimizeReport` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
+| `backtesting.optimizeReportGet` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `backtesting.cancel` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | write |
 | `backtesting.replay` | [tl-paper-trading](tl-paper-trading/SKILL.md) | Required | code, write |
 | `backtesting.forward` | [tl-paper-trading](tl-paper-trading/SKILL.md) | Required | code, write |
@@ -171,19 +171,19 @@ Read each skill's workflow and rediscover live capabilities before execution.
 | `backtesting.removeStrategy` | [tl-backtesting](tl-backtesting/SKILL.md) | Required | write |
 | `backtesting.appliedStrategy` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `backtesting.setStrategyAutoRerun` | [tl-backtesting](tl-backtesting/SKILL.md) | Required | write |
-| `backtesting.optimizeChecks` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | write |
-| `backtesting.optimizeValidateSymbols` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | write |
+| `backtesting.optimizeChecks` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | write |
+| `backtesting.optimizeValidateSymbols` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | write |
 | `backtesting.paperPreflight` | [tl-paper-trading](tl-paper-trading/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `backtesting.paperParity` | [tl-paper-trading](tl-paper-trading/SKILL.md) | Required | write |
 | `backtesting.compareView` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `backtesting.optimizeResume` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | write |
-| `backtesting.researchPreview` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `backtesting.researchMeasure` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
-| `backtesting.researchRerun` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
-| `backtesting.optimize` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
-| `backtesting.optimizePreview` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `backtesting.optimizeMeasure` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
-| `backtesting.optimizeRerun` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
+| `backtesting.optimizeResume` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | write |
+| `backtesting.researchPreview` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Not required (parameterized writes still require it) | none |
+| `backtesting.researchMeasure` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
+| `backtesting.researchRerun` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
+| `backtesting.optimize` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
+| `backtesting.optimizePreview` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Not required (parameterized writes still require it) | none |
+| `backtesting.optimizeMeasure` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
+| `backtesting.optimizeRerun` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
 | `simulation.practice` | [tl-paper-trading](tl-paper-trading/SKILL.md) | Required | write |
 | `simulation.capabilities` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `simulation.list` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
@@ -196,14 +196,14 @@ Read each skill's workflow and rediscover live capabilities before execution.
 | `simulation.libraryExport` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `simulation.libraryImport` | [tl-backtesting](tl-backtesting/SKILL.md) | Required | write |
 | `simulation.compare` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `simulation.research` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
+| `simulation.research` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
 | `simulation.getChartOptions` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `simulation.setChartOptions` | [tl-backtesting](tl-backtesting/SKILL.md) | Required | write |
 | `simulation.run` | [tl-backtesting](tl-backtesting/SKILL.md) | Required | quota, code, network, write |
 | `simulation.get` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `simulation.export` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `simulation.optimizeReport` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
-| `simulation.optimizeReportGet` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Not required (parameterized writes still require it) | none |
+| `simulation.optimizeReport` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
+| `simulation.optimizeReportGet` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `simulation.cancel` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | write |
 | `simulation.replay` | [tl-paper-trading](tl-paper-trading/SKILL.md) | Required | code, write |
 | `simulation.forward` | [tl-paper-trading](tl-paper-trading/SKILL.md) | Required | code, write |
@@ -227,15 +227,15 @@ Read each skill's workflow and rediscover live capabilities before execution.
 | `simulation.removeStrategy` | [tl-backtesting](tl-backtesting/SKILL.md) | Required | write |
 | `simulation.appliedStrategy` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `simulation.setStrategyAutoRerun` | [tl-backtesting](tl-backtesting/SKILL.md) | Required | write |
-| `simulation.optimizeChecks` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | write |
-| `simulation.optimizeValidateSymbols` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | write |
+| `simulation.optimizeChecks` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | write |
+| `simulation.optimizeValidateSymbols` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | write |
 | `simulation.paperPreflight` | [tl-paper-trading](tl-paper-trading/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `simulation.paperParity` | [tl-paper-trading](tl-paper-trading/SKILL.md) | Required | write |
 | `simulation.compareView` | [tl-backtesting](tl-backtesting/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `simulation.optimizeResume` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | write |
-| `simulation.researchPreview` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `simulation.researchMeasure` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
-| `simulation.researchRerun` | [tl-strategy-optimization](tl-strategy-optimization/SKILL.md) | Required | code, write |
+| `simulation.optimizeResume` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | write |
+| `simulation.researchPreview` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Not required (parameterized writes still require it) | none |
+| `simulation.researchMeasure` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
+| `simulation.researchRerun` | [tl-backtesting-optimization](tl-backtesting-optimization/SKILL.md) | Required | code, write |
 | `workspace.getState` | [tl-desktop](tl-desktop/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `workspace.getActivity` | [tl-desktop](tl-desktop/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `workspace.setPanel` | [tl-desktop](tl-desktop/SKILL.md) | Not required (parameterized writes still require it) | panel |
@@ -283,28 +283,28 @@ Read each skill's workflow and rediscover live capabilities before execution.
 | `watchlists.create` | [tl-markets](tl-markets/SKILL.md) | Required | network, write |
 | `watchlists.addSymbols` | [tl-markets](tl-markets/SKILL.md) | Required | network, write |
 | `chart.open` | [tl-charts](tl-charts/SKILL.md) | Not required (parameterized writes still require it) | navigate, quota, network |
-| `indicators.listCapabilities` | [tl-tlscript](tl-tlscript/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `indicators.editorState` | [tl-tlscript](tl-tlscript/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `indicators.openEditor` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | panel, write |
-| `indicators.openDraft` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | panel, write |
-| `indicators.validate` | [tl-tlscript](tl-tlscript/SKILL.md) | Not required (parameterized writes still require it) | code |
-| `indicators.list` | [tl-tlscript](tl-tlscript/SKILL.md) | Not required (parameterized writes still require it) | network |
-| `indicators.purchased` | [tl-tlscript](tl-tlscript/SKILL.md) | Not required (parameterized writes still require it) | network |
-| `indicators.sales` | [tl-tlscript](tl-tlscript/SKILL.md) | Not required (parameterized writes still require it) | network |
-| `indicators.applyPurchased` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | code, network, write |
-| `indicators.publishPaid` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | network, write |
-| `indicators.get` | [tl-tlscript](tl-tlscript/SKILL.md) | Not required (parameterized writes still require it) | network |
-| `indicators.save` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | network, write, panel |
-| `indicators.delete` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | network, write |
-| `indicators.applied` | [tl-tlscript](tl-tlscript/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `indicators.retryRestores` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | code, write |
-| `indicators.apply` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | code, write, panel |
-| `indicators.update` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | code, write, panel |
-| `indicators.remove` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | write |
-| `indicators.setVisibility` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | write |
-| `indicators.showSettings` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | panel, write |
-| `indicators.showInputs` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | panel, write |
-| `indicators.closeSettings` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | panel, write |
+| `indicators.listCapabilities` | [tl-pine](tl-pine/SKILL.md) | Not required (parameterized writes still require it) | none |
+| `indicators.editorState` | [tl-pine](tl-pine/SKILL.md) | Not required (parameterized writes still require it) | none |
+| `indicators.openEditor` | [tl-pine](tl-pine/SKILL.md) | Required | panel, write |
+| `indicators.openDraft` | [tl-pine](tl-pine/SKILL.md) | Required | panel, write |
+| `indicators.validate` | [tl-pine](tl-pine/SKILL.md) | Not required (parameterized writes still require it) | code |
+| `indicators.list` | [tl-pine](tl-pine/SKILL.md) | Not required (parameterized writes still require it) | network |
+| `indicators.purchased` | [tl-pine](tl-pine/SKILL.md) | Not required (parameterized writes still require it) | network |
+| `indicators.sales` | [tl-pine](tl-pine/SKILL.md) | Not required (parameterized writes still require it) | network |
+| `indicators.applyPurchased` | [tl-pine](tl-pine/SKILL.md) | Required | code, network, write |
+| `indicators.publishPaid` | [tl-pine](tl-pine/SKILL.md) | Required | network, write |
+| `indicators.get` | [tl-pine](tl-pine/SKILL.md) | Not required (parameterized writes still require it) | network |
+| `indicators.save` | [tl-pine](tl-pine/SKILL.md) | Required | network, write, panel |
+| `indicators.delete` | [tl-pine](tl-pine/SKILL.md) | Required | network, write |
+| `indicators.applied` | [tl-pine](tl-pine/SKILL.md) | Not required (parameterized writes still require it) | none |
+| `indicators.retryRestores` | [tl-pine](tl-pine/SKILL.md) | Required | code, write |
+| `indicators.apply` | [tl-pine](tl-pine/SKILL.md) | Required | code, write, panel |
+| `indicators.update` | [tl-pine](tl-pine/SKILL.md) | Required | code, write, panel |
+| `indicators.remove` | [tl-pine](tl-pine/SKILL.md) | Required | write |
+| `indicators.setVisibility` | [tl-pine](tl-pine/SKILL.md) | Required | write |
+| `indicators.showSettings` | [tl-pine](tl-pine/SKILL.md) | Required | panel, write |
+| `indicators.showInputs` | [tl-pine](tl-pine/SKILL.md) | Required | panel, write |
+| `indicators.closeSettings` | [tl-pine](tl-pine/SKILL.md) | Required | panel, write |
 | `pythonIndicators.capabilities` | [tl-python](tl-python/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `pythonIndicators.list` | [tl-python](tl-python/SKILL.md) | Not required (parameterized writes still require it) | network |
 | `pythonIndicators.get` | [tl-python](tl-python/SKILL.md) | Not required (parameterized writes still require it) | network |
@@ -319,8 +319,8 @@ Read each skill's workflow and rediscover live capabilities before execution.
 | `pythonIndicators.showSettings` | [tl-python](tl-python/SKILL.md) | Required | panel, write |
 | `pythonIndicators.showInputs` | [tl-python](tl-python/SKILL.md) | Required | panel, write |
 | `pythonIndicators.validate` | [tl-python](tl-python/SKILL.md) | Not required (parameterized writes still require it) | code |
-| `indicators.getSettings` | [tl-tlscript](tl-tlscript/SKILL.md) | Not required (parameterized writes still require it) | none |
-| `indicators.setSettings` | [tl-tlscript](tl-tlscript/SKILL.md) | Required | write |
+| `indicators.getSettings` | [tl-pine](tl-pine/SKILL.md) | Not required (parameterized writes still require it) | none |
+| `indicators.setSettings` | [tl-pine](tl-pine/SKILL.md) | Required | write |
 | `pythonIndicators.getSettings` | [tl-python](tl-python/SKILL.md) | Not required (parameterized writes still require it) | none |
 | `pythonIndicators.setSettings` | [tl-python](tl-python/SKILL.md) | Required | write |
 

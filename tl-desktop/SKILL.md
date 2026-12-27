@@ -440,10 +440,11 @@ require the Python guide, and direct paper practice does not require a backtest.
 | Analysis | Unified Scanner, original strategies/SQL, grid analysis/refinement, Scanned History, saved rules | [tl-screening](../tl-screening/SKILL.md) |
 | Analysis | Historical Patterns: one ticker across weekdays/IST windows, filters, statistics and dated chart navigation | [tl-patterns](../tl-patterns/SKILL.md) |
 | Analysis | Write/read/edit saved HTML analysis | [tl-research](../tl-research/SKILL.md) |
-| Authoring | TLScript-Pine custom indicators (not Pine strategy chart apply) | [tl-tlscript](../tl-tlscript/SKILL.md) |
+| Authoring | Plan indicator calculations, inputs and visuals; choose a language | [tl-indicators](../tl-indicators/SKILL.md) |
+| Authoring | Pine Script custom indicators (not Pine strategy chart apply) | [tl-pine](../tl-pine/SKILL.md) |
 | Authoring | Python indicators / strategy authoring | [tl-python](../tl-python/SKILL.md) |
 | Strategy | Run/review Python or Pine backtests, applied strategies, presets, saved results, overlays | [tl-backtesting](../tl-backtesting/SKILL.md) |
-| Strategy | Sweeps / holdout / walk-forward | [tl-strategy-optimization](../tl-strategy-optimization/SKILL.md) |
+| Strategy | Sweeps / holdout / walk-forward | [tl-backtesting-optimization](../tl-backtesting-optimization/SKILL.md) |
 | Portfolio | Real broker holdings, positions, orders, trades, funds; discovered user-confirmed order tickets, including new orders; the person submits | [tl-portfolio](../tl-portfolio/SKILL.md) |
 | Strategy | Replay-to-trade direct practice / backtest-derived replay / forward paper / simulated orders | [tl-paper-trading](../tl-paper-trading/SKILL.md) |
 | Quality | Run or author agent-executed test suites (smoke, per-domain, workflows, visual/LLM-judged) and local unit tests | [tl-testing](../tl-testing/SKILL.md) |
@@ -517,8 +518,8 @@ input workflow above. Human-only areas remain off-limits even with UI consent.
 | Bottom tab: Peers (incl. Refresh/Retry) | tl-markets | `workspace.setPanel peers`, `peers.get`, `peers.configure` |
 | Bottom tab: Multi Watchlists | tl-markets | `workspace.setPanel watchlists`, `watchlists.multiView` |
 | Bottom tab: Market Intelligence / Futures | tl-markets | `intelligence.catalog/getReport`, `futures.getReport` |
-| Bottom tab: Indicator Studio | tl-tlscript / tl-python | `indicators.*`, `pythonIndicators.*` |
-| Bottom tab: Backtesting | tl-backtesting / tl-strategy-optimization | `backtesting.*` |
+| Bottom tab: Indicator Studio | tl-pine / tl-python | `indicators.*`, `pythonIndicators.*` |
+| Bottom tab: Backtesting | tl-backtesting / tl-backtesting-optimization | `backtesting.*` |
 | Bottom tab: Paper | tl-paper-trading | `backtesting.practice`, `backtesting.replay`, `backtesting.order` and related |
 | Bottom tab: Portfolio (real broker accounts) | tl-portfolio | `workspace.setPanel portfolio`, `brokers.*` |
 | Sidebar: Watch (rows, CSV text, order, flags, favorite stars) | tl-markets | `watchlists.*`, `symbol.details` |
