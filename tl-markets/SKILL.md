@@ -311,6 +311,19 @@ freshness rather than certifying them.
 {"type":"marketData.getBars","params":{"feed":"kite","symbol":"NSE:RELIANCE-EQ","resolution":"5","from":"2024-01-10","to":"2024-01-12"}}
 ```
 
+**History files.** On the `default` feed, when candles come from TradingLead
+cloud, a fixed list of symbols — Nifty 50 (`NSE:NIFTY50-INDEX`), Bank Nifty
+(`NSE:NIFTYBANK-INDEX`), `XAUUSD`, `XAGUSD` and `US100` — at `1`, `5` and `15`
+can be answered from month files saved on the device. This applies only when the
+request ends in a finished month and either asks for 1000+ bars or reaches 3+
+months back (or that series already has a month on the device). The response then
+includes `historyFiles: ["YYYY-MM", …]`, the months served from files; without
+it the candles came from the normal route. The candles are identical either way.
+The first read of a month downloads it once; repeats are local and fast, so page
+deep history for these symbols in 1000+ bar requests. The current month, other
+symbols and other intervals always use the normal route. "Cloud only" in Data
+feeds → Offline history turns files off.
+
 ## UI-only
 
 File/clipboard export and list import dialogs, broker watchlists, the Liquidity pane's book/flow settings, the Heatmap

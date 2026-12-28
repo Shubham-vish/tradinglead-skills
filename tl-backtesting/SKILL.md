@@ -92,10 +92,19 @@ contract, not indicator-only validation.
    requests cancellation; inspect the resulting state afterward.
 
 Python sequential mode sees only completed-prefix candles and post-fill account state.
-Its maximum/default is 250 candles; Pine and vectorized Python support at most
-20,000 with a default of 20,000. Existing setups retain explicit saved limits.
+Its maximum/default is 250 candles; Pine and vectorized Python default to 10,000
+and support at most 20,000. Above 10,000 needs the user's in-app approval, which
+lasts until local midnight; agents cannot approve. A larger `bars` value then fails
+with `LARGE_BACKTEST_APPROVAL_REQUIRED`: ask the user to allow it in the app or use
+10,000 or fewer. Existing setups retain explicit saved limits.
 The newest candle is excluded. No real broker execution
-occurs. Source with hard-coded future information is not automatically certified.
+occurs.
+
+On the TradingLead cloud feed, runs on Nifty 50, Bank Nifty, `XAUUSD`, `XAGUSD`
+or `US100` at `1`/`5`/`15` read finished months from month files saved on the
+device (see History files in [tl-markets](../tl-markets/SKILL.md)). The first run
+on a symbol/interval downloads those months once; later runs, including other
+strategies, reuse them and fetch only the current month. Results are unchanged. Source with hard-coded future information is not automatically certified.
 
 Omitted `range` uses the chart's selection; `range:null` fetches the latest closed
 source candles up to the cap or source exhaustion, not unlimited history.
@@ -219,7 +228,7 @@ This command requires protocol 2 with `catalog.aliases`; older shells omit it.
 | Store | Workflow |
 | --- | --- |
 | Active runs | `list/get/delete`; current source retains up to 20 runs, including applied strategy results. IndexedDB stores independent compressed records, each bounded to 32 Mi characters raw and 32 MiB stored; the old localStorage store is migrated. The legacy localStorage fallback has a shared 3 MiB stored budget. A 21st `run` fails with `SIMULATION_HISTORY_FULL`. Capacity is not execution concurrency; inspect live capabilities on older builds. |
-| Larger saved snapshots | `libraryList/librarySave/libraryRestore/libraryDelete/libraryMigrate/libraryUpdate`; IndexedDB, bounded to 100 runs / 100 MB per account |
+| History on this device | `libraryList/librarySave/libraryRestore/libraryDelete/libraryMigrate/libraryUpdate/libraryExport/libraryImport`; IndexedDB, up to 1,000 runs / 2 GB (32 MB per run), same in browser and Desktop |
 | Reusable complete setups | `presetList/presetGet/presetSave/presetDelete`; source, parameters, mode, config, bars, range and session assumptions |
 
 Active and saved runs enqueue automatic cloud copies. Run info and `cloudSync`
@@ -235,11 +244,14 @@ Read current revisions before mutations. `librarySave` needs the active
 `expectedRevision` and `expectedLibraryRevision` (0 only for a new saved copy).
 Restore requires a free active slot and does not start execution. Never delete
 user runs automatically to make space.
-On `SIMULATION_HISTORY_FULL`, export/save a stopped run if needed, then explicitly
-Delete it from active History (`backtesting.delete` with its current revision).
-Saving/exporting alone does not free an active slot. AI suites may clean only
-IDs they created during the same invocation, additionally requiring `AI TEST`
-names; otherwise skip clearly instead of deleting existing user evidence.
+On `SIMULATION_HISTORY_FULL` (20 recent slots full), do not delete anything and do
+not stop. Move the oldest runs to History on this device, which keeps every result:
+`libraryMigrate {"oldest":5}` (see `details.nextCommand`), then rerun. For long
+sweeps, with the user's OK, send `libraryMigrate {"autoMove":true}` once (sent alone;
+`false` turns it off); the oldest finished backtest then moves automatically. The
+user can do the same from the red banner's **Manage runs**. AI suites may delete
+only IDs they created during the same invocation, additionally requiring `AI TEST`
+names.
 `libraryList` can filter `scope:"all"|"backtest"|"paper"` (paper includes
 replay and forward). `libraryUpdate` requires the saved revision and changes
 only display name, notes and tags; immutable run evidence is untouched.
@@ -252,10 +264,20 @@ backtests accept both languages. Preset `snapshot` requires `title`, `source`, `
 into the editor is a UI operation, not an invented `presetLoad` command.
 The active chart still determines symbol/feed/interval.
 
-`libraryExport` reads a saved snapshot; `libraryImport` imports its validated
-run/summary and optional name/notes/tags into saved storage. It does not execute
-the source or restore an active run. Inspect the live contract and size limits;
-do not treat arbitrary JSON as a valid saved run or overwrite user evidence.
+`libraryExport {runId}` reads one saved snapshot; `libraryImport {run, summary}`
+imports it as a new run. Neither executes source or restores an active run.
+
+**Backup file (all data, including optimization).** To give the user a complete
+backup, call `libraryExport {scope?:"all"|"recent"|"history", runIds?}` without
+`runId`. It returns `exportId`, `totalChars`, `sha256`, `runs[]` and the first
+`text` chunk; repeat with `{exportId, offset: nextOffset}` until `done`, join the
+chunks, check the SHA-256 and write a `.json` file. It contains candles, trades,
+frozen source and settings, optimization attempts, candidate checks and notes.
+A big library can take ~25 s; if a call times out, repeat the same request (the
+build is reused). To restore, send the file text to `libraryImport {text, offset,
+importId?, done}` in chunks of at most 400,000 characters; runs land in History on
+this device and existing runs are reported in `alreadyHere`, never overwritten. The
+user can also use History → **Download all/selected** and **Import file**.
 
 Cloud backup is a **separate manual Saved History UI workflow**, when configured
 and authorized: save locally, choose Back up on that saved row, and inspect its

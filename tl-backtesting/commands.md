@@ -1,6 +1,6 @@
 # tl-backtesting command reference
 
-Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
+Command-catalog snapshot; recheck the addressed tab before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -79,7 +79,7 @@ Compatibility alias: `simulation.capabilities`. Same validation, grants, cancell
 
 ## `backtesting.list`
 
-Search/page the up to 20 active local backtest/paper runs. Larger saved history is available through libraryList.
+Search/page up to 20 recent runs (account-synced). slots.user: used/max, autoMoveToDevice. Older runs: libraryList.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -94,7 +94,7 @@ Compatibility alias: `simulation.list`. Same validation, grants, cancellation, r
 
 ## `backtesting.libraryList`
 
-Search/page IndexedDB saved snapshots: max 100 runs / 100 MB per account. May import account cloud copies when available. No source/candles in the listing. Active history has a separate 20-run retention limit, not a concurrency limit.
+Search/page saved History: synced (100 runs / 100 MB, may import cloud copies) and device-only runs. No source/candles.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -102,7 +102,8 @@ Effects: **none**. These are possible consequences, not permissions. Writes run 
 | Parameter | Contract |
 | --- | --- |
 | `search` | Optional text, max 100 chars. |
-| `scope` | Optional all\|backtest\|paper. Paper includes replay and forward; filters before pagination. Storage usage remains account-wide. |
+| `scope` | Optional all\|backtest\|paper (paper = replay+forward). |
+| `storage` | Optional all\|synced\|device (device = this browser only). |
 | `offset` | 0-100. |
 | `limit` | 1-100; follow nextOffset until null. |
 
@@ -110,7 +111,7 @@ Compatibility alias: `simulation.libraryList`. Same validation, grants, cancella
 
 ## `backtesting.librarySave`
 
-Save a stopped active run into local IndexedDB history and schedule its account cloud copy when signed in. Local success does not confirm cloud storage. No silent eviction.
+Save a stopped recent run to synced History; its cloud copy follows when signed in. No silent eviction.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -126,19 +127,24 @@ Compatibility alias: `simulation.librarySave`. Same validation, grants, cancella
 
 ## `backtesting.libraryMigrate`
 
-Copy stopped legacy active runs safely into IndexedDB without deleting originals or overwriting existing saved snapshots.
+Fix SIMULATION_HISTORY_FULL: oldest|runIds move stopped runs (kept) to device|history; {} copies all. autoMove alone: auto-move when full.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
-Parameters: `{}`.
+| Parameter | Contract |
+| --- | --- |
+| `oldest` | 1-20. |
+| `runIds` | 1-20 IDs. |
+| `to` | device\|history. |
+| `autoMove` | true\|false. |
 
 Compatibility alias: `simulation.libraryMigrate`. Same validation, grants, cancellation, runtime and retry identity; prefer the canonical name.
 
 ## `backtesting.libraryRestore`
 
-Restore one saved snapshot to a free active slot. Never overwrites active work or starts execution; running sessions restore paused.
+Restore a saved run into a free recent slot. Never overwrites or starts execution; running sessions restore paused.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -153,7 +159,7 @@ Compatibility alias: `simulation.libraryRestore`. Same validation, grants, cance
 
 ## `backtesting.libraryDelete`
 
-Remove a saved snapshot and schedule deletion of its automatic account cloud copy. The active run and native chart layout are untouched; local deletion does not confirm cloud deletion.
+Delete one saved run and schedule deletion of its cloud copy. Active runs and chart layout are untouched.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -168,7 +174,7 @@ Compatibility alias: `simulation.libraryDelete`. Same validation, grants, cancel
 
 ## `backtesting.libraryUpdate`
 
-Edit a saved snapshot's display name, notes and tags only. Immutable run evidence, active work and cloud layout are unchanged.
+Edit a saved run's name, notes and tags, or storage synced to copy a device-only run to synced History (seen on other devices). Evidence and active work unchanged.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -178,13 +184,14 @@ Local indicator/backtesting grant required.
 | --- | --- |
 | `runId` | Saved ID. |
 | `expectedLibraryRevision` | Current saved revision. |
-| `metadata` | {name?:max100,notes?:max2000,tags?:up to10 strings max30}. |
+| `metadata` | Optional {name,notes,tags}: max 100 chars, 2000 chars, 10 tags x 30. |
+| `storage` | Optional synced. |
 
 Compatibility alias: `simulation.libraryUpdate`. Same validation, grants, cancellation, runtime and retry identity; prefer the canonical name.
 
 ## `backtesting.libraryExport`
 
-Read one locally saved snapshot's full payload, summary and display metadata so it can be backed up to the cloud or exported to a file. Active work, chart and cloud layout are unchanged.
+runId: one saved run. Else backup file (bars, trades, source, optimization) as text chunks to join.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -192,12 +199,17 @@ Effects: **none**. These are possible consequences, not permissions. Writes run 
 | Parameter | Contract |
 | --- | --- |
 | `runId` | Saved ID. |
+| `scope` | all\|recent\|history. |
+| `runIds` | 1-500 IDs. |
+| `exportId` | After offset 0. |
+| `offset` | Default 0. |
+| `chunkSize` | <=400000. |
 
 Compatibility alias: `simulation.libraryExport`. Same validation, grants, cancellation, runtime and retry identity; prefer the canonical name.
 
 ## `backtesting.libraryImport`
 
-Import a run payload from a cloud backup or exported file as a NEW local saved snapshot, so saved history survives a browser change. Never overwrites active work; a run already saved on this device is rejected. Requires the local indicator grant and retry key.
+run+summary: one run as new synced run. text: backup file chunks into device History; existing runs skipped.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -205,9 +217,13 @@ Local indicator/backtesting grant required.
 
 | Parameter | Contract |
 | --- | --- |
-| `run` | Full saved run payload (as returned by libraryExport). |
-| `summary` | Saved run summary projection from libraryExport. |
-| `detail` | Optional display metadata {name?:max100,notes?:max2000,tags?:up to10 strings max30}. |
+| `run` | libraryExport run. |
+| `summary` | libraryExport summary. |
+| `detail` | Optional {name,notes,tags}. |
+| `text` | <=400000 chars. |
+| `importId` | After first chunk. |
+| `offset` | Chunk start. |
+| `done` | Last chunk. |
 
 Compatibility alias: `simulation.libraryImport`. Same validation, grants, cancellation, runtime and retry identity; prefer the canonical name.
 
@@ -271,13 +287,15 @@ Local indicator/backtesting grant required.
 | `parameters` | Python only: validated JSON parameters, including bounded nested objects/arrays; _simulation is reserved. Optimization sweep candidates remain scalar. |
 | `strategyMode` | Python: vectorized (default) or sequential. Pine: vectorized only. |
 | `config` | Python only: optional capabilities.config fields. Pine uses its declaration and pineSettings. |
-| `bars` | 2-20000, default20000; Python sequential max/default250. |
+| `bars` | 2-20000, default 10000; Python sequential max/default250. Above 10000 needs the user's in-app approval for the day (LARGE_BACKTEST_APPROVAL_REQUIRED otherwise); an agent cannot approve. |
 | `range` | Optional inclusive {from,to} epoch ms, null fetches latest closed source candles up to bars or source exhaustion, omitted uses chart selection. Apply pins this choice for reruns, including symbol/timeframe changes. Zoom never changes the tested period. |
 | `sessionSchedule` | Optional user-assumption schedule inherited by paper branches; intraday backtest bars must match pinned hours/grid, including specialSessions. Does not synthesize or filter candles. |
 | `versionSuffix` | Optional short version label appended to the run title (e.g. "aggressive" → "Name - aggressive") so different parameter variants stay distinguishable on the chart legend and in history. |
+| `keep` | Default true. false: agent run in a separate tab-memory pool; never blocks user slots; expires 6h after stopping. |
 | `shareId` | Pine only: accessible shared strategy ID instead of source/saved id. Visible or code-hidden. Access is checked on every run; uses the latest accessible published revision. |
 | `inputs` | Pine only: typed input values keyed by declared variable ID. Defaults come from the source or saved source inputs. |
-| `pineSettings` | Pine only: explicit overrides {initial_capital,default_qty_type:fixed\|cash\|percent_of_equity,default_qty_value,commission_type:percent\|cash_per_contract\|cash_per_order,commission_value,slippage:integer ticks,pyramiding:0-100,margin_long:0-100,margin_short:0-100}. Omit to preserve strategy() defaults; no generic brackets or costs are added. |
+| `pineSettings` | Pine only: explicit overrides {initial_capital,default_qty_type:fixed\|cash\|percent_of_equity,default_qty_value,commission_type:percent\|cash_per_contract\|cash_per_order,commission_value,slippage:integer ticks,pyramiding:0-100,margin_long:0-100,margin_short:0-100}. Omit to keep strategy() defaults; nothing generic is added. |
+| `costPreset` | none\|nse-index-futures\|nse-cash-intraday\|nse-options\|gold-cfd\|us-index-etf; est. %/side, explicit costs win. |
 
 Compatibility alias: `simulation.run`. Same validation, grants, cancellation, runtime and retry identity; prefer the canonical name.
 
@@ -352,8 +370,6 @@ Retry key: **required**. External local-assistant access is still required.
 Effects: **navigate, quota, code, network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 Local indicator/backtesting grant required.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `runId` | Owned stopped backtest ID with chartBinding.restoration=snapshot-captured. |
@@ -392,7 +408,7 @@ Compatibility alias: `simulation.showSettings`. Same validation, grants, cancell
 
 ## `backtesting.delete`
 
-Delete one non-running active simulation and schedule deletion of its automatic account cloud copy. Saved History, native chart layouts and script libraries remain unchanged; local deletion does not confirm cloud deletion.
+Delete a stopped active run (and its cloud copy), or many via runIds/titlePrefix; running ones are skipped. Saved History unchanged.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
@@ -400,8 +416,12 @@ Local indicator/backtesting grant required.
 
 | Parameter | Contract |
 | --- | --- |
-| `runId` | Owned run ID. |
-| `expectedRevision` | Current run revision. |
+| `runId` | Run ID. |
+| `expectedRevision` | Revision; optional if failed/cancelled. |
+| `runIds` | Bulk: 1-100 IDs. |
+| `titlePrefix` | Bulk: 3-80 chars. |
+| `pool` | Bulk: user\|agent. |
+| `dryRun` | Bulk: preview only. |
 
 Compatibility alias: `simulation.delete`. Same validation, grants, cancellation, runtime and retry identity; prefer the canonical name.
 
@@ -424,9 +444,9 @@ Local indicator/backtesting grant required.
 | `version` | Optional short version label shown after the name (e.g. "aggressive") so different parameter variants stay distinguishable on the chart legend. |
 | `shareId` | Pine only: accessible shared strategy ID instead of source/saved id. Visible or code-hidden. Access is checked on every run; uses the latest accessible published revision. |
 | `inputs` | Pine only: typed input values keyed by declared variable ID. Defaults come from the source or saved source inputs. |
-| `pineSettings` | Pine only: explicit overrides {initial_capital,default_qty_type:fixed\|cash\|percent_of_equity,default_qty_value,commission_type:percent\|cash_per_contract\|cash_per_order,commission_value,slippage:integer ticks,pyramiding:0-100,margin_long:0-100,margin_short:0-100}. Omit to preserve strategy() defaults; no generic brackets or costs are added. |
+| `pineSettings` | Pine only: explicit overrides {initial_capital,default_qty_type:fixed\|cash\|percent_of_equity,default_qty_value,commission_type:percent\|cash_per_contract\|cash_per_order,commission_value,slippage:integer ticks,pyramiding:0-100,margin_long:0-100,margin_short:0-100}. Omit to keep strategy() defaults; nothing generic is added. |
 | `config` | Python only: optional capabilities.config fields. Pine uses its declaration and pineSettings. |
-| `bars` | 2-20000, default20000; Python sequential max/default250. |
+| `bars` | 2-20000, default 10000; Python sequential max/default250. Above 10000 needs the user's in-app approval for the day (LARGE_BACKTEST_APPROVAL_REQUIRED otherwise); an agent cannot approve. |
 | `range` | Optional inclusive {from,to} epoch ms, null fetches latest closed source candles up to bars or source exhaustion, omitted uses chart selection. Apply pins this choice for reruns, including symbol/timeframe changes. Zoom never changes the tested period. |
 | `strategyMode` | Python: vectorized (default) or sequential. Pine: vectorized only. |
 | `sessionSchedule` | Optional user-assumption schedule inherited by paper branches; intraday backtest bars must match pinned hours/grid, including specialSessions. Does not synthesize or filter candles. |
@@ -476,8 +496,6 @@ Read/export the complete reviewed compatible saved-run equity/drawdown/position 
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |

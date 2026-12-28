@@ -91,7 +91,10 @@ Discover `chart.navigateHistory` in the addressed tab before using it:
 ```
 
 Dates must be real UTC `YYYY-MM-DD` dates no later than today in UTC; omit `date` for the
-other actions. These controls can fetch provider history. An accepted request
+other actions. These controls can fetch provider history. For the History files
+symbols and intervals listed in [tl-markets](../tl-markets/SKILL.md), a deep
+date or replay start downloads that month once (first visit is not faster), then
+scrolling, revisits and replay stepping in finished months read from the device. An accepted request
 does not prove completion: inspect `chart.getState.navigation`, including
 `loading`, `error`, `message`, `anchor` (Unix seconds), `historical`,
 `previous` (availability), `checkedThrough` (the searched horizon in Unix

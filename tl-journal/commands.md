@@ -1,6 +1,6 @@
 # tl-journal command reference
 
-Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
+Command-catalog snapshot; recheck the addressed tab before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -11,8 +11,6 @@ Read account-owned reviews, saved trade lifecycles or record metadata. Includes 
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -35,8 +33,6 @@ Read one review or record, including its revision. Fills and snapshot sessions/t
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `collection` | Required entries\|records. |
@@ -54,8 +50,6 @@ Create, replace or recover a trade/day/week/month/compass review at its exact re
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `review` | Required {kind,period,title,fields}; optional trade metadata for trade reviews: symbol,side,currency,source,reference,entryTime,exitTime,entryPrice,exitPrice,quantity,amount,pnl,executionTime,executionPrice,stopPrice,targetPrice,fees,mfe,mae (price distances),exitReason stop\|target\|manual\|trailing\|square-off\|time. Times are epoch milliseconds; unknown numbers null. Fields plan,execution,lesson,next,tags,mood,discipline,status; trade quick review setup, emotion and mistakes (comma lists), followedPlan yes\|no, rating 1-5 (empty when unknown); reviewed status needs text or a quick field; optional writingMode guided\|freeform and note (Markdown, up to 60000 characters). Compass kind is goals, period compass. |
@@ -67,8 +61,6 @@ Create, replace or recover user-recorded initial risk and setup for a saved trad
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -83,8 +75,6 @@ Create, replace or recover an import, risk plan, playbook, image attachment or s
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `record` | Required {id,kind,data}. Kinds import\|plan\|playbook\|media\|snapshot; see journal skill for schemas. No account or storage metadata accepted. |
@@ -96,8 +86,6 @@ Soft-delete one saved review or record at its current revision. Retains evidence
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -112,8 +100,6 @@ Read one derived saved trade with paged allocated fills. Includes saved paper/re
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `tradeId` | Required ID from journal.list trades. |
@@ -126,8 +112,6 @@ Import at most 10,000 execution rows (2 MB CSV). Deduplicates stable account exe
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -142,8 +126,6 @@ Copy saved reviews as structured Markdown (ready to paste into any AI) or JSON, 
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -161,8 +143,6 @@ Add one hand-entered closed trade (entry and exit) to the Imported & manual trad
 Retry key: **required**. External local-assistant access is still required.
 Effects: **write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `id` | Required stable key for this trade, 1-60 letters, digits, - or _; reuse it on retries. |
@@ -174,8 +154,6 @@ Patterns (feelings, setups, mistakes, plan, hold time, revenge trades, stars) an
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -190,8 +168,6 @@ Per-currency realised P&L, drawdown, holding times and R from saved imports and 
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **none**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |

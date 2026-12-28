@@ -1,6 +1,6 @@
 # tl-charts command reference
 
-Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
+Command-catalog snapshot; recheck the addressed tab before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -11,8 +11,6 @@ Create a 7-day read-only link, revoke it, or copy to a new saved layout.
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **network, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -178,8 +176,6 @@ List account-owned research workspaces and cloud status; local copies remain ava
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 Parameters: `{}`.
 
 ## `layout.workspace`
@@ -188,8 +184,6 @@ Save all panes/strategy settings or open an independent copy in a new tab withou
 
 Retry key: **required**. External local-assistant access is still required.
 Effects: **network, navigate, code, quota, write**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |

@@ -1,6 +1,6 @@
 # tl-markets command reference
 
-Source-only snapshot from an isolated frontend registry; installed Desktop execution is not certified. Rediscover live availability before use.
+Command-catalog snapshot; recheck the addressed tab before use.
 Use explicit tab targeting and inspect the final JSON status. Do not guess IDs or grant permissions.
 
 Do not infer grant permissions from `mutates`: Desktop discovery can omit structured grant metadata. Read [tl-desktop](../tl-desktop/SKILL.md) for the verified local-change versus cloud-watchlist access rules.
@@ -11,8 +11,6 @@ Ratings and ATR.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **quota, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -175,8 +173,6 @@ Latest market-wide headlines (all sources) like the News panel, newest first, fe
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `limit` | Optional 1-100 rows (default 20) |
@@ -188,8 +184,6 @@ Recent headlines for one symbol (any feed: NSE:SBIN, FX_IDC:XAUUSD, NASDAQ:AAPL)
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -203,8 +197,6 @@ Read one news story: title, source, published time, key points, paragraphs, cate
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `id` | Required story id from news.latest or news.symbol |
@@ -217,8 +209,6 @@ Open a story in the in-app news reader panel for the user to read (UI only; no d
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **panel, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `id` | Required story id from news.latest or news.symbol |
@@ -230,8 +220,6 @@ Live company details for any symbol, without the panel mounted: profile, quote (
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 | Parameter | Contract |
 | --- | --- |
@@ -246,8 +234,6 @@ NSE data for an Indian stock or index: quote (price band/circuit limits, VWAP, m
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
 
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
-
 | Parameter | Contract |
 | --- | --- |
 | `symbol` | Required NSE symbol, e.g. NSE:SBIN or NSE:NIFTY |
@@ -259,8 +245,6 @@ Market-wide FII/DII cash-market activity (buy, sell, net by date) from NSE, as i
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
-
-Requires Desktop protocol 2 with `catalog.aliases` negotiation. Older shells omit this command; verify live availability and do not substitute private execution.
 
 Parameters: `{}`.
 
@@ -308,7 +292,7 @@ Parameters: `{}`.
 
 ## `marketData.getBars`
 
-Fetch historical OHLCV candles for a symbol/interval/window through the exact same feed path the chart uses. Pick the feed with feeds.list (default TradingLead/local adapters, or a connected broker like kite, fyers, web-dhan). Give the window as from+to, to+countBack, or just countBack. Returns up to 5000 bounded candles with epoch-millisecond UTC times; not a live/streaming quote and receipt time is not provider freshness. No feed is ever silently substituted.
+Fetch historical OHLCV candles for a symbol/interval/window through the exact same feed path the chart uses. Pick the feed with feeds.list (default, or a connected broker like kite, fyers). Closed 1/5/15m months may come from verified device history files (historyFiles lists them). Give the window as from+to, to+countBack, or just countBack. Returns up to 5000 candles with epoch-ms UTC times; not a live quote or provider freshness. No feed is ever silently substituted.
 
 Retry key: **not required**. External local-assistant access is still required.
 Effects: **quota, network**. These are possible consequences, not permissions. Writes run automatically for a signed-in account; always pass a retry key.
