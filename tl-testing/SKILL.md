@@ -331,9 +331,10 @@ Skipped: reason per test (grant, sign-in, costly, not in live catalog)
   `backtesting.show` before screenshots or `removeFromChart` (otherwise
   `SIMULATION_NOT_ON_CHART`). Right-docked Backtesting panel visibility is
   `workspace.setPanel {"panel":"backtesting","expanded":bool}`.
-- `backtesting.run` returns `SIMULATION_HISTORY_FULL` when the account already
-  has three saved runs. That is `SKIP (precondition)`: never delete the user's
-  runs to make room. Teardown steps that reference a step that never succeeded
+- `backtesting.run` returns `SIMULATION_HISTORY_FULL` when all 20 recent run
+  slots are full and the user's auto-move setting is off (`simulation.list`
+  `slots.user`, `autoMoveToDevice`). That is `SKIP (precondition)`: never delete,
+  move (`libraryMigrate`) or toggle auto-move on the user's runs to make room. Teardown steps that reference a step that never succeeded
   are skipped (nothing was created), not `LEAK`.
 - `desktop screenshot` returns `CAPTURE_FAILED` for a hidden/minimized tab
   (activate it first) and `SELECTOR_NOT_FOUND` when nothing visible matches.

@@ -263,10 +263,11 @@ It returns a NEW accepted run summary; poll that `runId`, or cancel that new ID.
 It reuses original frozen source/candles/history/context/costs/settings through
 the authoritative engine. It does not fetch fresh chart data, apply/show the
 result, overwrite baseline/source/library/drafts or remove other runs.
-When all retained active slots are occupied, rerun fails with
-`SIMULATION_HISTORY_FULL`; current source supports 20 retained runs, not 20
-simultaneous workers. Check the installed capacity and preserve work
-and ask for explicit storage cleanup rather than evicting. Stale revision or
+When all 20 recent run slots are full (20 retained runs, not 20 simultaneous
+workers) and auto-move is off, rerun fails with `SIMULATION_HISTORY_FULL`.
+Never delete to make room: move the oldest finished backtests to History on this
+device with `libraryMigrate {"oldest":5}` (nothing is lost), or, with the user's
+OK, turn on `libraryMigrate {"autoMove":true}` for long sweeps (see tl-backtesting). Stale revision or
 optimization identity, wrong selection, busy work and missing confirmation fail.
 Read current state after uncertain outcomes; do not double-submit with new keys.
 Completed exports label `provenance.researchRerun.reusedSample:true`.

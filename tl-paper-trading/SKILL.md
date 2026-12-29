@@ -220,8 +220,12 @@ feed status, or claim paper execution validates real exchange fills/margin.
    can have no single-series analytics without losing their balance/ledger.
    Risk annualization requires explicit regular-sampling assumptions.
 5. Pause forward work before revision-pinned chunked `export` or `librarySave`.
-   All three active slots include stopped sessions and backtests. Archive first,
-   verify success, then delete only with explicit authorization if freeing a slot.
+   Replay and paper sessions share the 20 recent run slots with backtests. Auto-move
+   only ever moves finished automated backtests, never replay or paper sessions. If
+   starting a session returns `SIMULATION_HISTORY_FULL`, free room with
+   `libraryMigrate {"oldest":5}` (moves old backtests to History on this device), or
+   archive a stopped session first, verify success, then delete it only with explicit
+   authorization. In the UI, Manage runs offers the same choices.
    `show` resumes the saved chart view, not a forward clock; `removeFromChart`
    removes overlays, not orders or the session.
 

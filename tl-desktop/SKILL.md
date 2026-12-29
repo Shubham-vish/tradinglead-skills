@@ -391,7 +391,7 @@ message as detail:
 | `INVALID_PARAMS` | Parameters are strict: an unknown key, wrong type or out-of-range value. Reread that exact command's descriptor and send only its listed keys (e.g. `backtesting.run` takes `versionSuffix`, `backtesting.applyStrategy` takes `version`). |
 | `CHART_NOT_READY` / `CHART_CHANGED` / `SIMULATION_CONTEXT_CHANGED` | Poll `chart.getState` until `ready:true` on the intended context, then retry with a **new** key. |
 | `REVISION_CONFLICT` / `REVISION_REQUIRED` | Reread the item and pass its current revision. |
-| `SIMULATION_HISTORY_FULL` | Active-run slots are full. Save to the library or ask before deleting; never delete user runs automatically. |
+| `SIMULATION_HISTORY_FULL` | All 20 recent run slots are full and auto-move is off. Follow `details.nextCommand` (`libraryMigrate {"oldest":5}` moves old backtests to History on this device, nothing is lost) and retry; turn on `{"autoMove":true}` only with the user's OK. Never delete user runs automatically. See tl-backtesting. |
 | `BACKTEST_COMPARISON_INCOMPATIBLE` | The runs differ in sample, mode/state or horizon, or include a legacy Pine re-simulation; see [tl-backtesting](../tl-backtesting/SKILL.md). |
 | `STRATEGY_ALREADY_APPLIED` | Older catalogs may refuse replacement: inspect the addressed contract before explicitly removing. Current Apply replaces in place and retains auto-rerun intent. |
 | `UNSUPPORTED_FEED` / `UNSUPPORTED_SYMBOL` / `DESKTOP_REQUIRED` | Pick a feed/interval from `feeds.list`; no fallback is chosen for you. |

@@ -5,13 +5,13 @@ suite:
   description: Runs a frozen Pine backtest, previews and executes a 2x2 sweep over declared input IDs, polls the optimization section and checks the winner is one of the requested candidates. Deletes the AI TEST run afterwards.
   activeHistoryPolicy: |
     Inspect the history setup response before changing the chart or creating the base run.
-    If data.runs has three active entries, reclaim ONLY a stopped run created by THIS
+    If data.runs has 20 active entries (and auto-move is off), reclaim ONLY a stopped run created by THIS
     invocation: its ID must be recorded from a successful creation and its name must start
     with AI TEST. Prefix matching alone does not establish ownership. Read backtesting.get,
     delete that ID using the fresh revision and an ai-test retry key, then verify absence
     with backtesting.list. Never delete or cancel unowned runs, including old AI TEST residue.
-    Otherwise SKIP with reason SIMULATION_HISTORY_FULL: no safe active slot; export/save
-    then explicitly Delete a stopped run in History. Do not run or optimize a user run.
+    Otherwise SKIP with reason SIMULATION_HISTORY_FULL: no safe active slot; the user can free
+    room with Manage runs. Never libraryMigrate user runs. Do not run or optimize a user run.
     If run races with another creator and returns SIMULATION_HISTORY_FULL, apply this same
     rule or SKIP; teardown skips uncaptured IDs but still restores any changed chart.
   requires:

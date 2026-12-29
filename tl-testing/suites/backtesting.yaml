@@ -5,15 +5,15 @@ suite:
   description: Runs a tiny Pine SMA-cross strategy on an explicit chart, polls to a terminal status, checks metrics are finite and internally consistent, pages trades and equity, then removes and deletes only the AI TEST run.
   activeHistoryPolicy: |
     Before each creating test, inspect the history setup response (all active runs, not libraryList).
-    There are at most three active slots. If data.runs has three entries, reclaim a slot ONLY
+    There are 20 recent run slots. If data.runs has 20 entries (and auto-move is off), reclaim a slot ONLY
     from a stopped run whose ID this invocation recorded after a successful creation and whose
     recorded name starts with AI TEST. A matching prefix alone is never proof of ownership.
     Re-read that run with backtesting.get, then backtesting.delete with its current revision
     and a fresh ai-test retry key; verify absence with backtesting.list before continuing.
     Never cancel or delete pre-existing user runs, even AI TEST residue from other invocations.
     If no owned stopped run is available, SKIP with reason SIMULATION_HISTORY_FULL:
-    all three active slots are occupied by unowned or running runs; export/save then explicitly
-    Delete a stopped run in History to free a slot. Do not send backtesting.run in this case.
+    all 20 recent slots are occupied by unowned or running runs; the user can free room with
+    Manage runs (move older runs to History on this device). Never libraryMigrate user runs. Do not send backtesting.run in this case.
     A race may still return SIMULATION_HISTORY_FULL from run; use the same safe ownership
     check or SKIP with that reason, never blind retry. Teardown skips uncaptured run IDs.
   requires:
